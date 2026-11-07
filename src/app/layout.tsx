@@ -22,13 +22,18 @@ export const metadata: Metadata = {
         siteName: 'گل‌نوش',
         title: 'گل‌نوش | خرید آنلاین گل، دسته‌گل و گیاه آپارتمانی',
         description: 'گل تازه، دسته‌گل مناسبتی و گیاه آپارتمانی را آنلاین از گل‌نوش سفارش دهید.',
-        ...(SITE_URL ? { url: SITE_URL, images: [{ url: '/image/hero.jpg', alt: 'دسته‌گل تازه گل‌نوش' }] } : {}),
+        ...(SITE_URL
+            ? {
+                  url: SITE_URL,
+                  images: [{ url: '/image/og-image.jpg', width: 1200, height: 630, alt: 'دسته‌گل تازه گل‌نوش' }],
+              }
+            : {}),
     },
     twitter: {
         card: 'summary_large_image',
         title: 'گل‌نوش | خرید آنلاین گل و گیاه',
         description: 'راهنمای انتخاب و خرید دسته‌گل تازه و گیاه آپارتمانی از گل‌نوش.',
-        ...(SITE_URL ? { images: ['/image/hero.jpg'] } : {}),
+        ...(SITE_URL ? { images: ['/image/og-image.jpg'] } : {}),
     },
     robots: {
         index: true,

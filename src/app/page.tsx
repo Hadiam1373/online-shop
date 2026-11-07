@@ -21,16 +21,18 @@ export default function Home() {
             <ScrollProgress />
             <ScrollGear />
             <Header />
-            <Hero />
-            <Stats />
-            <CategoriesSection />
-            <WhyUs />
-            <FeaturedProducts />
-            <FlowerKnowledge />
-            <ProcessSteps />
-            <BrandsMarquee />
-            <Testimonials />
-            <CtaBanner />
+            <main id='main-content'>
+                <Hero />
+                <Stats />
+                <CategoriesSection />
+                <WhyUs />
+                <FeaturedProducts />
+                <FlowerKnowledge />
+                <ProcessSteps />
+                <BrandsMarquee />
+                <Testimonials />
+                <CtaBanner />
+            </main>
             <HomeFooter />
         </div>
     );
