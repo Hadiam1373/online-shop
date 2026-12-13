@@ -8,7 +8,7 @@ import { Typography } from '@/components/ui/typography';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 
 const LoginPage = () => {
-    const { methods, onSubmit, loginStep } = useLogin();
+    const { methods, onSubmit, loginStep, isLoggingIn, isRequestingOtp } = useLogin();
     return (
         <div className='grid grid-cols-1  justify-center items-center min-h-screen w-full max-w-[1280px] mx-auto px-6 md:px-10 lg:px-20 box-border overflow-hidden'>
             {/* <div className='absolute inset-0 -z-10 bg-linear-to-bl from-primary/10 via-background to-background' /> */}
@@ -52,8 +52,24 @@ const LoginPage = () => {
                                 </InputOTPGroup>
                             </InputOTP>
                         ) : null}
-                        <Button variant='default' type='submit' className='w-full'>
-                            {loginStep === 0 ? 'ارسال کد ورود' : 'تأیید کد ورود'}
+                        {loginStep === 1 && methods.formState.errors.otp?.message && (
+                            <p className='text-sm text-destructive' role='alert'>
+                                {methods.formState.errors.otp.message}
+                            </p>
+                        )}
+                        <Button
+                            variant='default'
+                            type='submit'
+                            className='w-full'
+                            disabled={isRequestingOtp || isLoggingIn}
+                        >
+                            {isRequestingOtp
+                                ? 'در حال ارسال کد…'
+                                : isLoggingIn
+                                  ? 'در حال ورود…'
+                                  : loginStep === 0
+                                    ? 'ارسال کد ورود'
+                                    : 'تأیید کد ورود'}
                         </Button>
                     </form>
                 </CardContent>

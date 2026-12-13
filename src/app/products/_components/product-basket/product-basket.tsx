@@ -6,6 +6,7 @@ import { useAddToWishlist } from '@/lib/api/wishlist';
 import { useQueryClient } from '@tanstack/react-query';
 import { PackageCheck, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
+import { formatToman, getCurrentProductPrice } from '@/lib/pricing';
 
 export const ProductBasket = ({ product }: { product: IProduct }) => {
     const queryClient = useQueryClient();
@@ -39,11 +40,11 @@ export const ProductBasket = ({ product }: { product: IProduct }) => {
                     قیمت محصول
                 </Typography>
                 <Typography variant='h6' weight='bold' className='text-primary'>
-                    {product?.price.toLocaleString('fa')} تومان
+                    {formatToman(getCurrentProductPrice(product))}
                 </Typography>
 
                 <Button onClick={addToCartHandler} variant='default' size='lg' className='w-full mt-4'>
-                    افزودن به سبد خرید
+                    افزودن به سبد خرید و استعلام قیمت
                 </Button>
                 <Button onClick={addProductToWishlist} variant='outline' className='mt-2 w-full'>
                     افزودن به لیست مورد علاقه ها
@@ -53,11 +54,11 @@ export const ProductBasket = ({ product }: { product: IProduct }) => {
             <div className='mt-6 flex flex-col gap-3 border-t border-border pt-4'>
                 <Typography variant='body2' as='div' className='flex items-center gap-2 text-muted-foreground'>
                     <ShieldCheck className='size-4 text-primary' />
-                    تضمین تازگی و کیفیت گل‌ها
+                    کیفیت و مشخصات فنی قطعه
                 </Typography>
                 <Typography variant='body2' as='div' className='flex items-center gap-2 text-muted-foreground'>
                     <PackageCheck className='size-4 text-primary' />
-                    بسته‌بندی ویژه برای حفظ طراوت گل‌ها
+                    بسته‌بندی مناسب برای ارسال قطعات
                 </Typography>
             </div>
         </>

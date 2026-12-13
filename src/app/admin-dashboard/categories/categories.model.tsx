@@ -55,10 +55,12 @@ export const useCreateCategoryModel = () => {
     const queryClient = useQueryClient();
     const createMutation = useCreateAdminCategory();
     const router = useRouter();
-    const form = useForm<IAdminCategoryInput>();
+    const form = useForm<IAdminCategoryInput>({
+        defaultValues: { image: '' },
+    });
 
     const onSubmit = (data: IAdminCategoryInput) => {
-        createMutation.mutate(data, {
+        createMutation.mutate({ ...data, image: data.image?.trim() || null }, {
             onSuccess: () => {
                 queryClient.invalidateQueries({ queryKey: ['admin-categories'] });
                 router.push('/admin-dashboard/categories');
@@ -77,7 +79,7 @@ export const useEditCategoryModel = (id: string) => {
     const router = useRouter();
 
     React.useEffect(() => {
-        if (category) reset({ name: category.name, description: category.description });
+        if (category) reset({ name: category.name, description: category.description, image: category.image });
     }, [category, reset]);
 
     const onSubmit = (data: IAdminCategoryUpdateInput) => {

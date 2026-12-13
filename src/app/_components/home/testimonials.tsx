@@ -2,23 +2,23 @@
 
 import { motion } from 'motion/react';
 import { Typography } from '@/components/ui/typography';
-import { Flower2, Heart, Sparkles } from 'lucide-react';
+import { BadgeCheck, Wrench, PackageCheck } from 'lucide-react';
 
 const MOMENTS = [
     {
-        icon: Heart,
-        title: 'برای گفتن دوستت دارم',
-        text: 'رزهای لطیف و رنگ‌های گرم، حرف دلت را بی‌واسطه و زیبا می‌رسانند.',
+        icon: BadgeCheck,
+        title: 'سازگاری را قبل از خرید بررسی کن',
+        text: 'شماره مدل دستگاه و مشخصات قطعه را کنار هم بگذار تا انتخابت دقیق‌تر باشد.',
     },
     {
-        icon: Sparkles,
-        title: 'برای تبریک یک اتفاق شیرین',
-        text: 'دسته‌گل‌های شاد و رنگارنگ برای تولد، موفقیت و شروع‌های تازه.',
+        icon: Wrench,
+        title: 'تعمیر اصولی با قطعهٔ مناسب',
+        text: 'قطعهٔ متناسب با مدل پکیج، شروع خوبی برای تعمیر مطمئن‌تر است.',
     },
     {
-        icon: Flower2,
-        title: 'برای حال خوب خانه',
-        text: 'گل‌های فصلی و گیاهان سبز، گوشه‌ی دنج خانه را زنده‌تر می‌کنند.',
+        icon: PackageCheck,
+        title: 'از مشخصات تا تحویل سفارش',
+        text: 'اطلاعات فنی محصول را ببین و قطعاتت را با بسته‌بندی مناسب دریافت کن.',
     },
 ];
 
@@ -34,7 +34,7 @@ export const Testimonials = () => {
                     className='mb-10 text-center'
                 >
                     <Typography as='h2' variant='subtitle1' md-variant='h5' weight='bold' className='text-foreground'>
-                        گل برای هر لحظه
+                        راهنمای خرید مطمئن‌تر
                     </Typography>
                 </motion.div>
 

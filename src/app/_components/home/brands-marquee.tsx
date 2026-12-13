@@ -1,6 +1,6 @@
 import { Typography } from '@/components/ui/typography';
 
-const BRANDS = ['رز هلندی', 'لاله‌ی بهاری', 'آفتابگردان', 'ارکیده', 'ژربرا', 'لیلیوم', 'نرگس', 'داوودی', 'آنتوریوم', 'گل صدتومانی'];
+const BRANDS = ['پمپ سیرکولاتور', 'برد کنترل', 'سنسور NTC', 'شیر سه‌راهه', 'فن دودکش', 'پرشر سوئیچ', 'مبدل حرارتی', 'شیر گاز', 'الکترود جرقه', 'منبع انبساط'];
 
 export const BrandsMarquee = () => {
     const items = [...BRANDS, ...BRANDS];
@@ -8,7 +8,7 @@ export const BrandsMarquee = () => {
     return (
         <section className='border-y border-border bg-muted/30 py-8'>
             <Typography variant='caption' className='mb-4 block text-center text-muted-foreground'>
-                گل‌های محبوب فصل در گل‌نوش
+                آشنایی با گروه‌های اصلی قطعات پکیج
             </Typography>
             <div className='relative overflow-hidden'>
                 <div className='flex w-max gap-3 animate-marquee'>

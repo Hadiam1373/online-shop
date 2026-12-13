@@ -19,13 +19,16 @@ export default function CategoriesPage() {
             />
 
             <DesktopTable
-                head={['نام', 'توضیحات', 'شناسه', 'اقدامات']}
+                head={['تصویر', 'نام', 'توضیحات', 'شناسه', 'اقدامات']}
                 isLoading={isLoading}
                 isShowEmptyState={!categories?.data?.length}
                 body={
                     <tbody>
                         {categories?.data?.map(c => (
                             <tr key={c.id} className='border-t border-border'>
+                                <td className='py-2'>
+                                    {c.image ? <img src={c.image} alt={c.name} className='size-12 rounded-lg object-cover' /> : '---'}
+                                </td>
                                 <td className='py-2'>{c.name}</td>
                                 <td className='py-2 text-muted-foreground'>{c.description ?? '---'}</td>
                                 <td className='py-2 text-muted-foreground'>{c.id}</td>

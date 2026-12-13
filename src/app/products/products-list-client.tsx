@@ -42,10 +42,10 @@ const ProductsContent = () => {
 
                 <Sparkles className='size-9' />
                 <Typography as='h1' variant='subtitle1' md-variant='h5' weight='bold' className='mt-3'>
-                    {selectedCategory?.name ?? 'گل‌ها و هدیه‌ها'}
+                    {selectedCategory?.name ?? 'قطعات پکیج و شوفاژ دیواری'}
                 </Typography>
                 <Typography variant='body2' className='mt-2 max-w-md text-primary-foreground/80'>
-                    دسته‌گل تازه، گل مناسبتی و گیاه آپارتمانی دلخواهت را پیدا کن؛ ما با عشق آماده و ارسال می‌کنیم.
+                    قطعهٔ موردنیازت را بر اساس دسته‌بندی، قیمت و موجودی پیدا کن. پیش از سفارش، سازگاری آن با مدل دستگاه را بررسی کن.
                 </Typography>
             </div>
 

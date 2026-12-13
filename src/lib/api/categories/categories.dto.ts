@@ -2,6 +2,7 @@ export interface ICategory {
     id: string;
     name: string;
     description?: string;
+    image?: string | null;
     parentId?: string | null;
     createdAt: string;
 }
@@ -21,5 +22,6 @@ export interface IPaginationMeta {
 export interface ICategoryInput {
     name: string;
     description?: string;
+    image?: string | null;
     parentId?: string | null;
 }

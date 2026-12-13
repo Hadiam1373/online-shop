@@ -32,14 +32,14 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     if (!product) {
         return {
             title: 'جزئیات محصول',
-            description: 'مشاهده جزئیات و مشخصات محصولات گل‌نوش.',
+            description: 'مشاهده جزئیات و مشخصات قطعات پکیج از فروشگاه ترموپارت.',
             robots: { index: false, follow: true },
         };
     }
 
     const description =
         product.description?.trim().slice(0, 160) ||
-        `مشاهده مشخصات ${product.name}${product.category?.name ? ` در دسته ${product.category.name}` : ''} و ثبت سفارش از فروشگاه گل‌نوش.`;
+        `مشاهده مشخصات ${product.name}${product.category?.name ? ` در دسته ${product.category.name}` : ''} و بررسی سازگاری آن با دستگاه.`;
     const images = getProductImageUrls(product.images);
     const canonical = absoluteSiteUrl(`/products/${encodeURIComponent(product.id)}`);
 
@@ -81,7 +81,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                           image: productImages.length ? productImages : undefined,
                           category: product.category?.name || undefined,
                           url: productUrl,
-                          brand: { '@type': 'Brand', name: 'گل‌نوش' },
+                          brand: { '@type': 'Brand', name: 'ترموپارت' },
                           ...(Number.isFinite(product.price)
                               ? {
                                     offers: {
@@ -99,7 +99,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                           '@type': 'BreadcrumbList',
                           itemListElement: [
                               { '@type': 'ListItem', position: 1, name: 'صفحه اصلی', item: absoluteSiteUrl('/') },
-                              { '@type': 'ListItem', position: 2, name: 'گل‌ها و هدیه‌ها', item: absoluteSiteUrl('/products') },
+                              { '@type': 'ListItem', position: 2, name: 'قطعات پکیج', item: absoluteSiteUrl('/products') },
                               ...(product.category
                                   ? [
                                         {

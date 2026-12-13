@@ -1,6 +1,7 @@
 'use client';
-import { Home, LayoutGrid, MenuIcon, ShoppingBag, ShoppingCart, UserRound, Flower2, Leaf } from 'lucide-react';
+import { Home, LayoutGrid, MenuIcon, ShoppingBag, ShoppingCart, UserRound, BookOpen } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 import { Button } from '@/components/ui/button';
@@ -13,8 +14,8 @@ import { useActiveCategory } from '../use-active-category';
 
 const NAV_LINKS = [
     { href: '/', label: 'صفحه اصلی', icon: Home },
-    { href: '/articles', label: 'مقالات گل و گیاه', icon: Leaf },
-    { href: '/products', label: 'گل‌ها و هدیه‌ها', icon: LayoutGrid },
+    { href: '/articles', label: 'راهنمای خرید و قطعات', icon: BookOpen },
+    { href: '/products', label: 'قطعات پکیج', icon: LayoutGrid },
     { href: '/cart', label: 'سبد خرید', icon: ShoppingCart },
     { href: '/user-dashboard', label: 'حساب کاربری', icon: UserRound },
 ];
@@ -45,10 +46,15 @@ export const MobileHeader: React.FC = () => {
             <header className='w-full border-b border-border bg-background/90 backdrop-blur-md'>
                 <div className='flex h-16 items-center justify-between px-4'>
                     <Link href='/' className='flex items-center gap-2 text-primary'>
-                        <span className='flex size-9 items-center justify-center rounded-xl bg-accent'>
-                            <Flower2 className='size-5' />
-                        </span>
-                        <span className='text-lg font-bold'>گل‌نوش</span>
+                        <Image
+                            src='/image/thermopart-logo-square.png'
+                            alt='لوگوی ترموپارت'
+                            width={40}
+                            height={40}
+                            className='size-9 rounded-lg object-contain'
+                            priority
+                        />
+                        <span className='text-lg font-bold'>ترموپارت</span>
                     </Link>
 
                     <div className='flex items-center gap-1'>
@@ -71,7 +77,7 @@ export const MobileHeader: React.FC = () => {
                             <SheetContent side='right' className='flex flex-col'>
                                 <SheetHeader>
                                     <SheetTitle>منو</SheetTitle>
-                                    <SheetDescription>گل‌فروشی آنلاین گل‌نوش</SheetDescription>
+                                    <SheetDescription>فروشگاه قطعات پکیج و شوفاژ دیواری</SheetDescription>
                                 </SheetHeader>
 
                                 <nav className='mt-2 flex flex-1 flex-col gap-1 overflow-y-auto px-4'>
@@ -82,24 +88,19 @@ export const MobileHeader: React.FC = () => {
                                             <Link
                                                 key={link.href}
                                                 href={link.href}
-                                                className='w-full'
+                                                className={cn(
+                                                    'inline-flex min-h-9 w-full items-center justify-start gap-3 rounded-xl px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+                                                    isActive && 'bg-accent font-semibold text-primary',
+                                                )}
                                                 onClick={() => link.href === '/products' && setActiveCategoryId('')}
                                             >
-                                                <Button
-                                                    variant='ghost'
-                                                    className={cn(
-                                                        'justify-start w-full gap-3 text-muted-foreground',
-                                                        isActive && 'bg-accent text-primary font-semibold',
-                                                    )}
-                                                >
-                                                    <Icon className='size-4' />
-                                                    {link.label}
-                                                    {link.href === '/cart' && data?.itemCount ? (
-                                                        <span className='mr-auto text-xs text-primary'>
-                                                            {data.itemCount.toLocaleString('fa')}
-                                                        </span>
-                                                    ) : null}
-                                                </Button>
+                                                <Icon aria-hidden='true' className='size-4' />
+                                                {link.label}
+                                                {link.href === '/cart' && data?.itemCount ? (
+                                                    <span className='mr-auto text-xs text-primary'>
+                                                        {data.itemCount.toLocaleString('fa')}
+                                                    </span>
+                                                ) : null}
                                             </Link>
                                         );
                                     })}

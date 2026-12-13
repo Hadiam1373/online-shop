@@ -4,10 +4,10 @@ import { motion } from 'motion/react';
 import { Typography } from '@/components/ui/typography';
 
 const STATS = [
-    { value: 'تازه', label: 'گل‌هایی برای حال خوب' },
-    { value: 'دست‌ساز', label: 'چیدمان با سلیقه‌ی تو' },
-    { value: 'هدیه', label: 'پیامی از طرف تو' },
-    { value: 'آسان', label: 'سفارش در چند قدم' },
+    { value: 'تنوع قطعات', label: 'برای مدل‌های مختلف پکیج' },
+    { value: 'مشخصات فنی', label: 'برای انتخاب آگاهانه‌تر' },
+    { value: 'ارسال مطمئن', label: 'بسته‌بندی مناسب قطعات' },
+    { value: 'پشتیبانی', label: 'برای راهنمایی پیش از خرید' },
 ];
 
 export const Stats = () => {

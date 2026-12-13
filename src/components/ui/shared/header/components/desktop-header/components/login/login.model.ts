@@ -2,20 +2,21 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { otpSchema } from './login.schema';
 import { IOtpFormData } from './login.dto';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { cookieWrapper } from '@/lib/cookie';
-import { useRequestOtp, useVerifyOtp, useLogin } from '@/lib/api/auth/auth.query';
+import { useRequestOtp, useVerifyOtp } from '@/lib/api/auth/auth.query';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 export const useLoginModel = () => {
-    const { mutate: requestOtp } = useRequestOtp();
+    const { mutateAsync: requestOtp, isPending: isRequestingOtp } = useRequestOtp();
     const { mutateAsync: verifyOtp } = useVerifyOtp();
     const queryClient = useQueryClient();
     const router = useRouter();
     const [loginStep, setLoginStep] = useState<number>(0);
     const [openModal, setOpenModal] = useState(false);
     const [isLoggingIn, setIsLoggingIn] = useState(false);
+    const [requestedPhone, setRequestedPhone] = useState('');
     const methods = useForm({
         resolver: yupResolver(otpSchema),
     });
@@ -24,74 +25,67 @@ export const useLoginModel = () => {
         if (loginStep === 0) {
             if (!data.phone) {
                 methods.setError('phone', {
-                    message: 'Phone number is required',
+                    message: 'شماره تلفن را وارد کنید.',
                 });
                 return;
             }
             try {
-                const res = requestOtp({ phone: data?.phone });
+                await requestOtp({ phone: data.phone });
+                setRequestedPhone(data.phone);
+                methods.clearErrors();
                 setLoginStep(1);
             } catch (error) {
                 console.error('Error requesting OTP:', error);
+                methods.setError('phone', {
+                    message: 'ارسال کد ورود انجام نشد. شماره را بررسی و دوباره تلاش کنید.',
+                });
             }
+            return;
         }
 
         if (!data.otp) {
             methods.setError('otp', {
-                message: 'OTP is required',
+                message: 'کد ارسال‌شده را وارد کنید.',
             });
             return;
         }
 
         try {
             setIsLoggingIn(true);
-            const res = await verifyOtp({ code: data.otp, phone: data.phone! });
+            const phone = data.phone || requestedPhone;
+            if (!phone) {
+                setLoginStep(0);
+                methods.setError('phone', { message: 'ابتدا شماره تلفن را وارد کنید.' });
+                return;
+            }
+            const res = await verifyOtp({ code: data.otp, phone });
 
-            // ذخیره توکن‌ها
             cookieWrapper.set('accessToken', res.accessToken, { path: '/' });
-            cookieWrapper.set('refreshToken', res.refreshToken, { path: '/' });
-
-            // اطلاع‌رسانی به اپ برای به‌روزرسانی وضعیت احراز هویت
-            try {
-                window.dispatchEvent(new Event('authChange'));
-            } catch (e) {
-                // سرور یا محیط بدون window
-            }
-
-            // آپدیت کش پروفایل
-            await queryClient.invalidateQueries({ queryKey: ['user-profile'] });
-
-            // انتظار کمی برای اطمینان از آپدیت پروفایل
-            const userProfile = await queryClient.fetchQuery({
-                queryKey: ['user-profile'],
-                queryFn: () => import('@/lib/api/users/users.api').then(m => m.getUserProfile()),
-            });
-
-            // تغییر مسیر بر اساس نقش
-            if (userProfile?.role === 'ADMIN' || userProfile?.role === 'OPERATOR') {
-                router.push('/admin-dashboard');
+            if (res.refreshToken) {
+                cookieWrapper.set('refreshToken', res.refreshToken, { path: '/' });
             } else {
-                router.push('/user-dashboard');
+                cookieWrapper.delete('refreshToken', { path: '/' });
             }
 
-            // بازنشانی فرم و بستن مودال
+            queryClient.removeQueries({ queryKey: ['user-profile'], exact: true });
+            window.dispatchEvent(new Event('authChange'));
+
+            const role = res.user?.role;
+            router.replace(role === 'ADMIN' || role === 'OPERATOR' ? '/admin-dashboard' : '/user-dashboard');
+
             setLoginStep(0);
+            setRequestedPhone('');
             setOpenModal(false);
             methods.reset();
         } catch (error) {
             console.error('Error verifying OTP:', error);
             methods.setError('otp', {
-                message: 'خطا در تایید OTP',
+                message: 'کد تأیید معتبر نیست یا منقضی شده است. دوباره تلاش کنید.',
             });
         } finally {
             setIsLoggingIn(false);
         }
     };
-
-    const [isLogin, setIsLogin] = useState<boolean | null>(null);
-    useEffect(() => {
-        setIsLogin(!!cookieWrapper.get('accessToken'));
-    }, [openModal, loginStep]);
 
     return {
         methods,
@@ -100,7 +94,7 @@ export const useLoginModel = () => {
         setLoginStep,
         openModal,
         setOpenModal,
-        isLogin,
         isLoggingIn,
+        isRequestingOtp,
     };
 };

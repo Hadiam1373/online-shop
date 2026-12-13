@@ -32,21 +32,28 @@ export const Profile: React.FC = () => {
             <DropdownMenuContent>
                 <DropdownMenuGroup>
                     <DropdownMenuLabel>حساب کاربری من</DropdownMenuLabel>
-                    {role === 'USER' && (
+                    {(role === 'USER' || role === null) && (
                         <>
                             <DropdownMenuItem onClick={() => navigate.push('/user-dashboard')}>پروفایل</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => navigate.push('/user-dashboard/whishlist')}>علاقه‌مندی‌ها</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => navigate.push('/user-dashboard/orders')}>سفارشات</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => logout()}>خروج</DropdownMenuItem>
+                            {role === 'USER' && (
+                                <>
+                                    <DropdownMenuItem onClick={() => navigate.push('/user-dashboard/whishlist')}>
+                                        علاقه‌مندی‌ها
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => navigate.push('/user-dashboard/orders')}>
+                                        سفارشات
+                                    </DropdownMenuItem>
+                                </>
+                            )}
                         </>
                     )}
 
                     {(role === 'ADMIN' || role === 'OPERATOR') && (
                         <>
                             <DropdownMenuItem onClick={() => navigate.push('/admin-dashboard')}>پنل مدیریت</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => logout()}>خروج</DropdownMenuItem>
                         </>
                     )}
+                    <DropdownMenuItem onClick={() => logout()}>خروج از حساب</DropdownMenuItem>
                 </DropdownMenuGroup>
             </DropdownMenuContent>
         </DropdownMenu>

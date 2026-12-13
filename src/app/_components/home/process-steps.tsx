@@ -6,10 +6,10 @@ import { Typography } from '@/components/ui/typography';
 import { Search, ShoppingCart, CreditCard, Truck } from 'lucide-react';
 
 const STEPS = [
-    { icon: Search, title: 'گل دلخواهت را پیدا کن', description: 'از میان دسته‌گل‌ها، گل‌های فصلی و گیاهان انتخاب کن.' },
-    { icon: ShoppingCart, title: 'پیامت را اضافه کن', description: 'برای هدیه، یک یادداشت کوتاه و دوست‌داشتنی بنویس.' },
-    { icon: CreditCard, title: 'سفارش را ثبت کن', description: 'پرداخت امن و انتخاب زمان مناسب برای تحویل.' },
-    { icon: Truck, title: 'لبخند را هدیه بده', description: 'ما گل‌ها را تازه و با بسته‌بندی زیبا به مقصد می‌رسانیم.' },
+    { icon: Search, title: 'قطعه و مدل دستگاه را بررسی کن', description: 'مشخصات فنی و سازگاری قطعه با پکیجت را بخوان.' },
+    { icon: ShoppingCart, title: 'قطعات را به سبد اضافه کن', description: 'تعداد موردنیازت را انتخاب و سفارش را تکمیل کن.' },
+    { icon: CreditCard, title: 'سفارش را ثبت کن', description: 'اطلاعات تحویل را وارد کن و پرداخت را انجام بده.' },
+    { icon: Truck, title: 'سفارش را تحویل بگیر', description: 'قطعات با بسته‌بندی مناسب برایت ارسال می‌شوند.' },
 ];
 
 const StepRow = ({ step, index, progress }: { step: (typeof STEPS)[number]; index: number; progress: MotionValue<number> }) => {
@@ -53,10 +53,10 @@ export const ProcessSteps = () => {
                 className='mb-12 text-center'
             >
                 <Typography as='h2' variant='subtitle1' md-variant='h5' weight='bold' className='text-foreground'>
-                    هدیه دادن، ساده‌تر از همیشه
+                    خرید قطعات، ساده و شفاف
                 </Typography>
                 <Typography variant='body2' className='mt-2 text-muted-foreground'>
-                    چند قدم کوتاه تا رسیدن یک دسته‌گل دوست‌داشتنی
+                    از بررسی سازگاری تا دریافت قطعه در چند قدم
                 </Typography>
             </motion.div>
 

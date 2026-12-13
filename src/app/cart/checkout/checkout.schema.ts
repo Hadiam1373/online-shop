@@ -1,15 +1,15 @@
 import { InferType, object, string } from 'yup';
 
 export const checkoutSchema = object({
-    firstName: string().trim().min(2, 'نام باید حداقل ۲ حرف باشد').max(100).required('نام گیرنده الزامی است'),
-    lastName: string().trim().min(2, 'نام خانوادگی باید حداقل ۲ حرف باشد').max(100).required('نام خانوادگی گیرنده الزامی است'),
-    province: string().trim().min(2).max(100).required('استان را وارد کنید'),
-    city: string().trim().min(2).max(100).required('شهر را وارد کنید'),
-    address: string().trim().min(5, 'آدرس را کامل وارد کنید').max(1000).required('آدرس کامل الزامی است'),
-    postalCode: string()
-        .matches(/^[0-9۰-۹٠-٩]{10}$/, 'کد پستی باید ۱۰ رقم باشد')
-        .required('کد پستی الزامی است'),
-    deliveryNotes: string().max(500, 'توضیحات حداکثر ۵۰۰ حرف است').default(''),
+    customerName: string().trim().min(2, 'نام باید حداقل ۲ حرف باشد').max(120).required('نام و نام خانوادگی را وارد کنید'),
+    customerPhone: string()
+        .transform((value: string) =>
+            value
+                .replace(/[۰-۹]/g, (digit: string) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+                .replace(/[٠-٩]/g, (digit: string) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))),
+        )
+        .matches(/^09\d{9}$/, 'شماره موبایل باید با قالب 09xxxxxxxxx وارد شود')
+        .required('شماره موبایل برای دریافت لینک پیش‌فاکتور الزامی است'),
 });
 
 export type CheckoutFormValues = InferType<typeof checkoutSchema>;

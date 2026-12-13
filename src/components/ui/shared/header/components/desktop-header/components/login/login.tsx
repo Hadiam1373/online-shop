@@ -5,19 +5,19 @@ import { Button } from '@/components/ui/button';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Input } from '@/components/ui/input';
-import { cookieWrapper } from '@/lib/cookie';
 import { useLoginModel } from '@/components/ui/shared/header/components/desktop-header/components/login/login.model';
 import { Profile } from '@/components/ui/shared/header/components/desktop-header/components/profile';
+import { useAuth } from '@/providers/auth-context';
 
 export const Login: React.FC = () => {
-    const { methods, onSubmit, loginStep, openModal, setOpenModal, isLogin } = useLoginModel();
-    if (isLogin === null) return null;
-    if (isLogin) return <Profile />;
+    const { methods, onSubmit, loginStep, openModal, setOpenModal, isLoggingIn, isRequestingOtp } = useLoginModel();
+    const { isAuthenticated } = useAuth();
+    if (isAuthenticated) return <Profile />;
     return (
-        <Dialog open={openModal}>
+        <Dialog open={openModal} onOpenChange={setOpenModal}>
             <DialogTrigger asChild>
-                <Button onClick={() => setOpenModal(true)} className='rounded-full px-5'>
-                    ورود
+                <Button aria-label='ورود به حساب کاربری' className='rounded-full px-5'>
+                    ورود به حساب
                 </Button>
             </DialogTrigger>
             <DialogContent className='sm:max-w-md'>
@@ -56,8 +56,24 @@ export const Login: React.FC = () => {
                             </InputOTPGroup>
                         </InputOTP>
                     ) : null}
-                    <Button variant='default' type='submit' className='w-full'>
-                        {loginStep === 0 ? 'ارسال کد' : 'تأیید کد'}
+                    {loginStep === 1 && methods.formState.errors.otp?.message && (
+                        <p className='text-sm text-destructive' role='alert'>
+                            {methods.formState.errors.otp.message}
+                        </p>
+                    )}
+                    <Button
+                        variant='default'
+                        type='submit'
+                        className='w-full'
+                        disabled={isRequestingOtp || isLoggingIn}
+                    >
+                        {isRequestingOtp
+                            ? 'در حال ارسال کد…'
+                            : isLoggingIn
+                              ? 'در حال ورود…'
+                              : loginStep === 0
+                                ? 'ارسال کد'
+                                : 'تأیید کد'}
                     </Button>
                 </form>
             </DialogContent>

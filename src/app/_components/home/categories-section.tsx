@@ -1,21 +1,22 @@
 'use client';
 
 import { motion } from 'motion/react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Typography } from '@/components/ui/typography';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useGetCategories } from '@/lib/api/categories/categories.query';
-import { Flower2, Flower, Gift, Heart, Leaf, Sprout } from 'lucide-react';
+import { CircuitBoard, Droplets, Fan, Flame, Gauge, Settings2 } from 'lucide-react';
 
-const ICONS = [Flower2, Flower, Gift, Heart, Leaf, Sprout];
+const ICONS = [Settings2, Droplets, Gauge, CircuitBoard, Fan, Flame];
 
 const FALLBACK_CATEGORIES = [
-    { id: 'bouquets', name: 'دسته‌گل‌های خاص' },
-    { id: 'roses', name: 'رزهای عاشقانه' },
-    { id: 'gift', name: 'گل‌های هدیه' },
-    { id: 'seasonal', name: 'گل‌های فصلی' },
-    { id: 'plants', name: 'گیاهان آپارتمانی' },
-    { id: 'custom', name: 'سفارش گل‌آرایی' },
+    { id: 'boiler-parts', name: 'پمپ و قطعات هیدرولیک', image: '/image/categories/pump-hydraulics.svg' },
+    { id: 'control-board', name: 'برد و قطعات الکترونیکی', image: '/image/categories/control-board.svg' },
+    { id: 'heat-exchanger', name: 'مبدل حرارتی و آب‌بندی', image: '/image/categories/heat-exchanger.svg' },
+    { id: 'gas-valves', name: 'شیر گاز و شیرآلات', image: '/image/categories/gas-valves.svg' },
+    { id: 'sensors', name: 'سنسور و پرشر', image: '/image/categories/sensors-switches.svg' },
+    { id: 'fan-flue', name: 'فن و دودکش', image: '/image/categories/fan-flue.svg' },
 ];
 
 export const CategoriesSection = () => {
@@ -32,10 +33,10 @@ export const CategoriesSection = () => {
                 className='mb-8 text-center'
             >
                 <Typography as='h2' variant='subtitle1' md-variant='h5' weight='bold' className='text-foreground'>
-                    گل برای هر مناسبت
+                    قطعهٔ موردنیازت را سریع پیدا کن
                 </Typography>
                 <Typography variant='body2' className='mt-2 text-muted-foreground'>
-                    از یک شاخه‌ی ساده تا دسته‌گل‌های چشم‌نواز، انتخاب با توست
+                    دسته‌بندی‌های پرکاربرد قطعات پکیج و شوفاژ دیواری
                 </Typography>
             </motion.div>
 
@@ -46,8 +47,8 @@ export const CategoriesSection = () => {
                     ))}
                 </div>
             ) : (
-                <div className='grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6'>
-                    {categories?.slice(0, 6).map((cat, i) => {
+                <div className='grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4'>
+                    {categories?.slice(0, 8).map((cat, i) => {
                         const Icon = ICONS[i % ICONS.length];
                         return (
                             <motion.div
@@ -59,12 +60,24 @@ export const CategoriesSection = () => {
                             >
                                 <Link
                                     href={`/products?categoryId=${encodeURIComponent(cat.id)}`}
-                                    className='group flex h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-3 text-center transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-md'
+                                    className='group overflow-hidden rounded-2xl border border-border bg-card text-center transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-md'
                                 >
-                                    <span className='flex size-10 items-center justify-center rounded-xl bg-accent text-primary transition-transform group-hover:scale-110'>
-                                        <Icon className='size-5' />
-                                    </span>
-                                    <Typography variant='caption' weight='bold' className='line-clamp-2 text-foreground'>
+                                    <div className='relative aspect-[4/3] overflow-hidden bg-muted'>
+                                        {cat.image ? (
+                                            <Image
+                                                src={cat.image}
+                                                alt={cat.name}
+                                                fill
+                                                sizes='(max-width: 576px) 45vw, (max-width: 992px) 30vw, 23vw'
+                                                className='object-cover transition-transform duration-300 group-hover:scale-105'
+                                            />
+                                        ) : (
+                                            <span className='flex size-full items-center justify-center bg-accent text-primary'>
+                                                <Icon className='size-10' aria-hidden='true' />
+                                            </span>
+                                        )}
+                                    </div>
+                                    <Typography variant='caption' weight='bold' className='block min-h-12 px-2 py-3 text-foreground'>
                                         {cat.name}
                                     </Typography>
                                 </Link>

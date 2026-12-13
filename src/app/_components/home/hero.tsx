@@ -2,9 +2,8 @@
 
 import { Button } from '@/components/ui/button';
 import { motion, useReducedMotion } from 'motion/react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ChevronDown, Flower2, Leaf } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Flame, Gauge, Settings2, ShieldCheck, Wrench } from 'lucide-react';
 
 export const Hero = () => {
     const shouldReduceMotion = useReducedMotion();
@@ -33,7 +32,7 @@ export const Hero = () => {
                         transition={{ duration: 0.5, delay: 0.1 }}
                         className='rounded-full border border-primary/15 bg-white/70 px-4 py-1.5 text-sm font-medium text-primary'
                     >
-                        گل‌فروشی آنلاین گل‌نوش · گل تازه، هر روز
+                        فروشگاه تخصصی قطعات پکیج دیواری
                     </motion.span>
 
                     <motion.h1
@@ -42,7 +41,7 @@ export const Hero = () => {
                         transition={{ duration: 0.55, delay: 0.22 }}
                         className='text-4xl font-bold leading-[1.35] text-foreground md:text-5xl lg:text-6xl'
                     >
-                        یک شاخه گل، یک دنیا حال خوب
+                        قطعهٔ درست، گرمای بی‌دردسر
                     </motion.h1>
 
                     <motion.p
@@ -51,7 +50,7 @@ export const Hero = () => {
                         transition={{ duration: 0.5, delay: 0.34 }}
                         className='max-w-md text-muted-foreground'
                     >
-                        برای تولد، قرارهای عاشقانه یا یک روز معمولی؛ دسته‌گل دلخواهت را با گل‌های تازه و چیدمان دست‌ساز ما انتخاب کن.
+                        قطعات موردنیاز پکیج و شوفاژ دیواری را با مشخصات روشن پیدا کن؛ برای انتخاب سازگار با مدل دستگاهت از ما راهنمایی بگیر.
                     </motion.p>
 
                     <motion.div
@@ -62,17 +61,17 @@ export const Hero = () => {
                     >
                         <Link href='/products'>
                             <Button size='lg' className='rounded-full px-8 gap-2 transition-transform hover:scale-[1.03] active:scale-[0.98]'>
-                                دیدن دسته‌گل‌ها
+                                مشاهدهٔ قطعات
                                 <ArrowLeft className='size-4' />
                             </Button>
                         </Link>
                         <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-                            <Flower2 className='size-4 text-primary' />
-                            گل‌آرایی دست‌ساز
+                            <ShieldCheck className='size-4 text-primary' />
+                            قطعات باکیفیت و مطمئن
                         </div>
                         <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-                            <Leaf className='size-4 text-primary' />
-                            گل تازه و باطراوت
+                            <Wrench className='size-4 text-primary' />
+                            راهنمای انتخاب قطعه
                         </div>
                     </motion.div>
                 </motion.div>
@@ -86,26 +85,42 @@ export const Hero = () => {
                         <motion.div
                             animate={shouldReduceMotion ? undefined : { y: [0, -8, 0] }}
                             transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                            className='relative h-[330px] w-full max-w-[470px] overflow-hidden rounded-[48%_48%_24px_24px] shadow-2xl shadow-primary/15 ring-8 ring-white/70 md:h-[490px]'
+                            className='relative flex h-[330px] w-full max-w-[470px] items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950 p-6 text-white shadow-2xl shadow-primary/20 ring-8 ring-white/70 md:h-[490px] md:p-10'
                         >
-                            <Image
-                                src='/image/hero.jpg'
-                                alt='دسته‌گل تازه و رنگارنگ گل‌نوش، مناسب هدیه و مناسبت‌های خاص'
-                                fill
-                                sizes='(max-width: 767px) calc(100vw - 32px), (max-width: 1279px) 38vw, 470px'
-                                quality={50}
-                                preload
-                                fetchPriority='high'
-                                className='object-cover'
-                            />
+                            <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_55%_45%,rgba(245,158,11,0.22),transparent_58%)]' aria-hidden='true' />
+                            <div className='absolute inset-5 rounded-[1.5rem] border border-white/10' aria-hidden='true' />
+                            <div className='relative grid w-full max-w-sm grid-cols-2 gap-3 md:gap-4' aria-label='نمونه قطعات پکیج دیواری'>
+                                <div className='col-span-2 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur'>
+                                    <div>
+                                        <span className='text-xs text-slate-300'>قطعات پکیج</span>
+                                        <p className='mt-1 text-lg font-bold md:text-xl'>همه‌چیز برای تعمیر</p>
+                                    </div>
+                                    <span className='flex size-14 items-center justify-center rounded-2xl bg-amber-400 text-slate-950'>
+                                        <Settings2 className='size-7' />
+                                    </span>
+                                </div>
+                                {[
+                                    { icon: Flame, label: 'شیر گاز', color: 'bg-orange-400/15 text-orange-300' },
+                                    { icon: Gauge, label: 'سنسور و پرشر', color: 'bg-sky-400/15 text-sky-300' },
+                                    { icon: Wrench, label: 'پمپ و قطعات', color: 'bg-emerald-400/15 text-emerald-300' },
+                                    { icon: ShieldCheck, label: 'برد و کنترل', color: 'bg-violet-400/15 text-violet-300' },
+                                ].map(({ icon: Icon, label, color }) => (
+                                    <div key={label} className='flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.06] p-3'>
+                                        <span className={`flex size-10 items-center justify-center rounded-xl ${color}`}>
+                                            <Icon className='size-5' />
+                                        </span>
+                                        <span className='text-xs font-medium text-slate-200'>{label}</span>
+                                    </div>
+                                ))}
+                            </div>
                             <motion.div
                                 initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.45, delay: 0.75 }}
-                                className='absolute bottom-5 right-5 rounded-2xl bg-white/90 px-4 py-3 shadow-lg backdrop-blur'
+                                className='absolute bottom-5 right-5 rounded-2xl border border-white/10 bg-slate-900/90 px-4 py-3 shadow-lg backdrop-blur'
                             >
-                                <p className='text-sm font-bold text-foreground'>هدیه‌ای از دل طبیعت</p>
-                                <p className='mt-1 text-xs text-muted-foreground'>با عشق، برای عزیزانت</p>
+                                <p className='text-sm font-bold text-white'>انتخاب مطمئن برای دستگاه شما</p>
+                                <p className='mt-1 text-xs text-slate-300'>مشخصات و سازگاری را بررسی کنید</p>
                             </motion.div>
                         </motion.div>
                 </motion.div>

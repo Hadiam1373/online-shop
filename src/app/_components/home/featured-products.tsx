@@ -27,10 +27,10 @@ export const FeaturedProducts = () => {
             >
                 <div>
                     <Typography as='h2' variant='subtitle1' md-variant='h5' weight='bold' className='text-foreground'>
-                        انتخاب‌های محبوب گل‌نوش
+                        قطعات پرفروش
                     </Typography>
                     <Typography variant='body2' className='mt-2 text-muted-foreground'>
-                        دسته‌گل‌هایی که این روزها بیشتر به دل می‌نشینند
+                        قطعات پرکاربرد پکیج و شوفاژ دیواری
                     </Typography>
                 </div>
                 <Link href='/products'>
@@ -54,7 +54,7 @@ export const FeaturedProducts = () => {
                             <PackageSearch />
                         </EmptyMedia>
                         <EmptyTitle>
-                            <Typography>هنوز محصولی ثبت نشده است</Typography>
+                            <Typography>هنوز قطعه‌ای ثبت نشده است</Typography>
                         </EmptyTitle>
                     </EmptyHeader>
                 </Empty>

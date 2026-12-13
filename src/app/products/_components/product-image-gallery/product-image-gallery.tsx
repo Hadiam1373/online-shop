@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { IProductImageGalleryProps } from './product-image-gallery.dto';
 import { getProductImageSrc, handleProductImageError } from '@/lib/utils';
 
-export const ProductImageGallery = ({ images, productName = 'محصول گل‌نوش' }: IProductImageGalleryProps) => {
+export const ProductImageGallery = ({ images, productName = 'قطعهٔ پکیج' }: IProductImageGalleryProps) => {
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     return (
         <div className={styles['product-image-gallery']}>

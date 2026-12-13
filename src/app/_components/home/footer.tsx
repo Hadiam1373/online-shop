@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Typography } from '@/components/ui/typography';
-import { Phone, MapPin, Mail, Flower2 } from 'lucide-react';
+import { Headset } from 'lucide-react';
 
 const LINKS = [
     { href: '/', label: 'صفحه اصلی' },
-    { href: '/products', label: 'گل‌ها و هدیه‌ها' },
+    { href: '/products', label: 'قطعات پکیج' },
     { href: '/cart', label: 'سبد خرید' },
     { href: '/user-dashboard', label: 'حساب کاربری' },
 ];
@@ -15,11 +16,11 @@ export const HomeFooter = () => {
             <div className='mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3 lg:px-8'>
                 <div className='flex flex-col items-start gap-3'>
                     <span className='flex items-center gap-2 text-2xl font-bold text-primary'>
-                        <Flower2 className='size-7' />
-                        گل‌نوش
+                        <Image src='/image/thermopart-logo-square.png' alt='لوگوی ترموپارت' width={48} height={48} className='size-12 rounded-lg object-contain' />
+                        ترموپارت
                     </span>
                     <Typography variant='body2' className='text-muted-foreground'>
-                        گل‌های تازه و چیدمان‌های دست‌ساز برای زیباتر کردن روزهای معمولی و مناسبت‌های خاص.
+                        فروشگاه قطعات پکیج و شوفاژ دیواری؛ مشخصات فنی را بررسی کن و قطعهٔ سازگار با دستگاهت را انتخاب کن.
                     </Typography>
                 </div>
 
@@ -40,26 +41,21 @@ export const HomeFooter = () => {
 
                 <div className='flex flex-col gap-2'>
                     <Typography variant='body2' weight='bold' className='text-foreground'>
-                        ارتباط با ما
+                        راهنمای خرید
                     </Typography>
-                    <span className='flex items-center gap-2 text-sm text-muted-foreground'>
-                        <Phone className='size-4 text-primary' />
-                        ۰۲۱-۱۲۳۴۵۶۷۸
-                    </span>
-                    <span className='flex items-center gap-2 text-sm text-muted-foreground'>
-                        <Mail className='size-4 text-primary' />
-                        hello@golnoosh.ir
-                    </span>
-                    <span className='flex items-center gap-2 text-sm text-muted-foreground'>
-                        <MapPin className='size-4 text-primary' />
-                        تهران، ایران
-                    </span>
+                    <Link href='/articles' className='flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary'>
+                        <Headset className='size-4 text-primary' />
+                        نکته‌های انتخاب قطعه و ایمنی
+                    </Link>
+                    <Typography variant='caption' className='mt-1 text-muted-foreground'>
+                        برای نصب و تعمیر دستگاه از سرویس‌کار مجاز کمک بگیرید.
+                    </Typography>
                 </div>
             </div>
 
             <div className='border-t border-border py-4 text-center'>
                 <Typography variant='caption' className='text-muted-foreground'>
-                    © {new Date().getFullYear()} گل‌نوش — با عشق برای لحظه‌های قشنگ
+                    © {new Date().getFullYear()} ترموپارت — فروشگاه قطعات پکیج دیواری
                 </Typography>
             </div>
         </footer>

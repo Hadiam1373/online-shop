@@ -3,9 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import React from 'react';
-import { Flower2 } from 'lucide-react';
 import { Basket } from './components/basket.tsx/basket';
 import { Login } from '@/components/ui/shared/header/components/desktop-header/components/login';
 import { useGetCategories } from '@/lib/api/categories/categories.query';
@@ -13,8 +13,8 @@ import { useActiveCategory } from '../use-active-category';
 
 const NAV_LINKS = [
     { href: '/', label: 'صفحه اصلی' },
-    { href: '/articles', label: 'مقالات گل و گیاه' },
-    { href: '/products', label: 'گل‌ها و هدیه‌ها' },
+    { href: '/articles', label: 'راهنمای خرید و قطعات' },
+    { href: '/products', label: 'قطعات پکیج' },
 ];
 
 export const DesktopHeader: React.FC = () => {
@@ -26,12 +26,17 @@ export const DesktopHeader: React.FC = () => {
         <header className='w-full border-b border-border bg-background/80 backdrop-blur-md supports-backdrop-blur:bg-background/60'>
             <div className='flex h-20 items-center gap-4 px-4 lg:gap-6 lg:px-8'>
                 <Link href='/' className='flex shrink-0 items-center gap-2 text-primary'>
-                    <span className='flex size-11 items-center justify-center rounded-2xl bg-accent'>
-                        <Flower2 className='size-6' />
-                    </span>
+                    <Image
+                        src='/image/thermopart-logo-square.png'
+                        alt='لوگوی ترموپارت'
+                        width={48}
+                        height={48}
+                        className='size-11 rounded-xl object-contain'
+                        priority
+                    />
                     <span className='flex flex-col leading-tight'>
-                        <strong className='text-lg font-bold'>گل‌نوش</strong>
-                        <small className='text-[10px] text-muted-foreground'>تازه از طبیعت</small>
+                        <strong className='text-lg font-bold'>ترموپارت</strong>
+                        <small className='text-[10px] text-muted-foreground'>قطعات پکیج دیواری</small>
                     </span>
                 </Link>
                 <nav
@@ -41,23 +46,23 @@ export const DesktopHeader: React.FC = () => {
                     {NAV_LINKS.map(link => {
                         const isActive = pathname === link.href && (link.href !== '/products' || !activeCategoryId);
                         return (
-                            <Link
+                            <Button
                                 key={link.href}
-                                href={link.href}
-                                className='shrink-0'
-                                onClick={() => link.href === '/products' && setActiveCategoryId('')}
+                                asChild
+                                variant='ghost'
+                                size='sm'
+                                className={cn(
+                                    'whitespace-nowrap rounded-full px-3 text-muted-foreground',
+                                    isActive && 'bg-accent text-primary font-semibold',
+                                )}
                             >
-                                <Button
-                                    variant='ghost'
-                                    size='sm'
-                                    className={cn(
-                                        'whitespace-nowrap rounded-full px-3 text-muted-foreground',
-                                        isActive && 'bg-accent text-primary font-semibold',
-                                    )}
+                                <Link
+                                    href={link.href}
+                                    onClick={() => link.href === '/products' && setActiveCategoryId('')}
                                 >
                                     {link.label}
-                                </Button>
-                            </Link>
+                                </Link>
+                            </Button>
                         );
                     })}
                     {categories?.data?.map(category => (

@@ -15,7 +15,7 @@ export function proxy(request: NextRequest) {
     const apiOrigin = getApiOrigin();
     const csp = [
         "default-src 'self'",
-        `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDevelopment ? " 'unsafe-eval'" : ''}`,
+        `script-src 'self' 'nonce-${nonce}'${isDevelopment ? " 'unsafe-eval'" : ''}`,
         "style-src 'self' 'unsafe-inline'",
         `img-src 'self' ${apiOrigin} https: data: blob:`,
         "font-src 'self' data:",

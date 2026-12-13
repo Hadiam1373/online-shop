@@ -27,7 +27,7 @@ export async function generateMetadata({ searchParams }: ProductsPageProps): Pro
         const title = `خرید ${category.name}`;
         const description =
             category.description?.trim().slice(0, 160) ||
-            `خرید آنلاین ${category.name} تازه از فروشگاه گل‌نوش؛ محصولات این دسته را بررسی و انتخاب کنید.`;
+            `خرید آنلاین ${category.name} از فروشگاه ترموپارت؛ مشخصات و موجودی قطعات این دسته را بررسی کنید.`;
         const canonical = absoluteSiteUrl(`/products?categoryId=${encodeURIComponent(category.id)}`);
 
         return {
@@ -36,7 +36,7 @@ export async function generateMetadata({ searchParams }: ProductsPageProps): Pro
             ...(canonical ? { alternates: { canonical } } : {}),
             openGraph: {
                 type: 'website',
-                title: `${title} | گل‌نوش`,
+                title: `${title} | ترموپارت`,
                 description,
                 ...(canonical ? { url: canonical } : {}),
             },

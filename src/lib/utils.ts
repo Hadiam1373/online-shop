@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
 }
 
-export const FALLBACK_PRODUCT_IMAGE = '/image/hero.webp';
+export const FALLBACK_PRODUCT_IMAGE = '/image/boiler-part-placeholder.svg';
 
 export const getProductImageSrc = (image?: string | null) => {
     const src = image?.trim();

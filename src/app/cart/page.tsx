@@ -9,10 +9,13 @@ import styles from './cart.module.css';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Spinner } from '@/components/ui/spinner';
 import { getProductImageSrc, handleProductImageError } from '@/lib/utils';
+import { formatToman, getCurrentProductPrice } from '@/lib/pricing';
 import Link from 'next/link';
 
 const Cart = () => {
     const { cartData, updateCartItemHandler, removeCart } = useCart();
+    const currentSubtotal =
+        cartData?.cart.cartItems.reduce((total, item) => total + getCurrentProductPrice(item.product) * item.quantity, 0) ?? 0;
     if (cartData?.itemCount.toString() && cartData?.itemCount === 0) {
         return (
             <div className='min-h-[calc(100vh-100px)] flex justify-center items-center'>
@@ -63,7 +66,7 @@ const Cart = () => {
                                 </Typography>
                                 <div className='flex items-center justify-between mt-2'>
                                     <Typography weight='bold' variant='body1' className='text-primary'>
-                                        {card?.product?.price.toLocaleString('fa')} تومان
+                                        {formatToman(getCurrentProductPrice(card.product))}
                                     </Typography>
                                     <div className='flex items-center gap-2'>
                                         <Button
@@ -112,12 +115,12 @@ const Cart = () => {
                             جمع کل سفارش :
                         </Typography>
                         <Typography variant='body2' lg-variant='body1' weight='bold' className='text-end text-primary'>
-                            {cartData?.subtotal.toLocaleString('fa')} تومان
+                            {formatToman(currentSubtotal)}
                         </Typography>
                     </div>
 
                     <Button size='lg' asChild>
-                        <Link href='/cart/checkout'>ادامه و ثبت اطلاعات ارسال</Link>
+                        <Link href='/cart/checkout'>ادامه و استعلام قیمت دقیق</Link>
                     </Button>
                 </Card>
             ) : (
