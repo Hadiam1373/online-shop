@@ -120,8 +120,9 @@ const Cart = () => {
                     </div>
 
                     <Button size='lg' asChild>
-                        <Link href='/cart/checkout'>ادامه و استعلام قیمت دقیق</Link>
+                        <Link href='/cart/checkout'>تسویه حساب</Link>
                     </Button>
+
                 </Card>
             ) : (
                 <Spinner />

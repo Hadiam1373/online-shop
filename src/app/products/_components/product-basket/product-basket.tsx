@@ -44,7 +44,7 @@ export const ProductBasket = ({ product }: { product: IProduct }) => {
                 </Typography>
 
                 <Button onClick={addToCartHandler} variant='default' size='lg' className='w-full mt-4'>
-                    افزودن به سبد خرید و استعلام قیمت
+                    افزودن به سبد خرید
                 </Button>
                 <Button onClick={addProductToWishlist} variant='outline' className='mt-2 w-full'>
                     افزودن به لیست مورد علاقه ها
