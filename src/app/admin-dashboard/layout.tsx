@@ -88,7 +88,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         </SidebarMenu>
                     </SidebarFooter>
                 </Sidebar>
-                <main className='w-full'>
+                <main className='w-full min-w-0'>
                     <SidebarTrigger className='m-2' />
                     {children}
                 </main>

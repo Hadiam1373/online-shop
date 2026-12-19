@@ -16,7 +16,7 @@ export const ProductCart = ({ products }: ProductCartProps) => {
             {products?.map(product => {
                 const hasDiscount = Boolean(product.discountPrice && product.discountPrice < product.price);
                 const discountPercent = hasDiscount ? Math.round(((product.price - product.discountPrice!) / product.price) * 100) : 0;
-                const outOfStock = product.stock <= 0;
+                const outOfStock = false;
 
                 return (
                     <div

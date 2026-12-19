@@ -10,7 +10,7 @@
     @apply bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground;
 }
 .form_wrapper {
-    @apply px-4 md:px-6 py-6 max-w-[1280px] mx-auto;
+    @apply w-full max-w-[1280px] min-w-0 mx-auto px-4 md:px-6 py-6;
 }
 .form_wrapper form {
     @apply flex flex-col gap-5 mt-6;

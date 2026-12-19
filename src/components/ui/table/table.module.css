@@ -1,11 +1,11 @@
 @reference "../../../app/globals.css";
 
 .custom_table {
-    @apply w-full hidden lg:table rounded-2xl border border-border overflow-hidden;
+    @apply w-full max-w-full hidden lg:block rounded-2xl border border-border overflow-x-auto;
 }
 
 .custom_table table {
-    @apply w-full border-collapse;
+    @apply w-full min-w-[1100px] border-collapse;
 }
 
 .custom_table table tr {

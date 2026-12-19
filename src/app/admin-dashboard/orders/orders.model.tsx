@@ -4,6 +4,7 @@ import { currentOrderStatus } from '@/hooks/useCurrentStatus';
 import { AdminOrderStatus } from '@/lib/api/admin/admin.orders.dto';
 import { useGetAdminOrders, useUpdateAdminOrderStatus } from '@/lib/api/admin/admin.query.orders';
 import { useQueryClient } from '@tanstack/react-query';
+import { formatToman } from '@/lib/pricing';
 
 const ORDER_STATUS_BADGE_CLASS: Record<string, string> = {
     PENDING: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
@@ -39,14 +40,37 @@ export const OrderModel = () => {
         orders?.data.map(order => ({
             id: order.id,
             fields: [
-                { label: 'شماره سفارش', value: order.id },
+                {
+                    label: 'شماره سفارش',
+                    value: (
+                        <span title={order.id} className='cursor-help font-mono'>
+                            {order.id.length > 8 ? `${order.id.slice(0, 8)}…` : order.id}
+                        </span>
+                    ),
+                },
+                {
+                    label: 'محصولات',
+                    value: order.orderItems?.length
+                        ? order.orderItems.map(item => item.product?.name || 'محصول حذف‌شده').join('، ')
+                        : '---',
+                },
+                {
+                    label: 'تعداد',
+                    value: order.orderItems?.length ? order.orderItems.map(item => item.quantity).join('، ') : '---',
+                },
+                {
+                    label: 'قیمت اقلام',
+                    value: order.orderItems?.length
+                        ? order.orderItems.map(item => formatToman(item.price * item.quantity)).join('، ')
+                        : '---',
+                },
                 { label: 'گیرنده', value: [order.recipientFirstName, order.recipientLastName].filter(Boolean).join(' ') || '---' },
                 { label: 'شماره تماس', value: order.recipientPhone || '---' },
                 {
                     label: 'نشانی تحویل',
                     value: [order.province, order.city, order.address, order.postalCode].filter(Boolean).join('، ') || '---',
                 },
-                { label: 'مبلغ', value: order.total },
+                { label: 'مبلغ کل', value: formatToman(order.total) },
                 { label: 'وضعیت', value: <OrderStatusBadge status={order.status} /> },
             ],
             actions: (
