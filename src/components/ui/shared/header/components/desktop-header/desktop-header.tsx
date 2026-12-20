@@ -10,6 +10,13 @@ import { Basket } from './components/basket.tsx/basket';
 import { Login } from '@/components/ui/shared/header/components/desktop-header/components/login';
 import { useGetCategories } from '@/lib/api/categories/categories.query';
 import { useActiveCategory } from '../use-active-category';
+import { ChevronDown } from 'lucide-react';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const NAV_LINKS = [
     { href: '/', label: 'صفحه اصلی' },
@@ -65,20 +72,41 @@ export const DesktopHeader: React.FC = () => {
                             </Button>
                         );
                     })}
-                    {categories?.data?.map(category => (
-                        <Link
-                            key={category.id}
-                            href={`/products?categoryId=${encodeURIComponent(category.id)}`}
-                            aria-current={activeCategoryId === category.id ? 'page' : undefined}
-                            onClick={() => setActiveCategoryId(category.id)}
-                            className={cn(
-                                'shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-primary',
-                                activeCategoryId === category.id && 'bg-accent font-semibold text-primary',
-                            )}
-                        >
-                            {category.name}
-                        </Link>
-                    ))}
+                    {!!categories?.data?.length && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant='ghost'
+                                    size='sm'
+                                    className={cn(
+                                        'whitespace-nowrap rounded-full px-3 text-muted-foreground',
+                                        activeCategoryId && 'bg-accent font-semibold text-primary',
+                                    )}
+                                >
+                                    دسته‌بندی محصولات
+                                    <ChevronDown className='size-4' aria-hidden='true' />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align='start' className='max-h-80 w-64'>
+                                {categories.data.map(category => (
+                                    <DropdownMenuItem
+                                        key={category.id}
+                                        asChild
+                                        className={cn(activeCategoryId === category.id && 'bg-accent text-primary')}
+                                    >
+                                        <Link
+                                            href={`/products?categoryId=${encodeURIComponent(category.id)}`}
+                                            aria-current={activeCategoryId === category.id ? 'page' : undefined}
+                                            onClick={() => setActiveCategoryId(category.id)}
+                                            className='w-full'
+                                        >
+                                            {category.name}
+                                        </Link>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
                 </nav>
                 <div className='flex shrink-0 items-center justify-end gap-3'>
                     <Basket />

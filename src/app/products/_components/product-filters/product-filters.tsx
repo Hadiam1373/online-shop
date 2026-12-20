@@ -13,10 +13,6 @@ const SORT_OPTIONS: { value: TProductsSort; label: string }[] = [
     { value: 'createdAt_desc', label: 'جدیدترین' },
     { value: 'price_asc', label: 'ارزان‌ترین' },
     { value: 'price_desc', label: 'گران‌ترین' },
-    { value: 'name_desc', label: 'نام (نزولی)' },
-    { value: 'name_asc', label: 'نام (صعودی)' },
-    { value: 'stock_desc', label: 'موجودی (نزولی)' },
-    { value: 'stock_asc', label: 'موجودی (صعودی)' },
     { value: 'discount_desc', label: 'تخفیف (نزولی)' },
     { value: 'discount_asc', label: 'تخفیف (صعودی)' },
 ];
@@ -38,6 +34,7 @@ interface ProductFiltersProps {
     setSort: (value: TProductsSort) => void;
     hasActiveFilters: boolean;
     clearFilters: () => void;
+    rangeError?: string;
 }
 
 const Chip = ({ children, onRemove }: { children: React.ReactNode; onRemove: () => void }) => (
@@ -65,6 +62,7 @@ export const ProductFilters = ({
     setSort,
     hasActiveFilters,
     clearFilters,
+    rangeError,
 }: ProductFiltersProps) => {
     const SelectedCategory = categories?.find(cat => cat.id === categoryId);
 
@@ -144,6 +142,12 @@ export const ProductFilters = ({
                     </Button>
                 )}
             </div>
+
+            {rangeError && (
+                <Typography variant='caption' className='rounded-xl bg-destructive/10 px-3 py-2 text-destructive'>
+                    {rangeError}
+                </Typography>
+            )}
 
             {hasActiveFilters && (
                 <div className='flex flex-wrap items-center gap-2 border-t border-border pt-3'>

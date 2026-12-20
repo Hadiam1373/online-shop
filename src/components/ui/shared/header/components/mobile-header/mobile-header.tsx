@@ -1,5 +1,5 @@
 'use client';
-import { Home, LayoutGrid, MenuIcon, ShoppingBag, ShoppingCart, UserRound, BookOpen } from 'lucide-react';
+import { ChevronDown, Home, LayoutGrid, MenuIcon, ShoppingBag, ShoppingCart, UserRound, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -11,6 +11,12 @@ import { useGetCategories } from '@/lib/api/categories/categories.query';
 import { cn } from '@/lib/utils';
 import { Login } from '@/components/ui/shared/header/components/desktop-header/components/login';
 import { useActiveCategory } from '../use-active-category';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const NAV_LINKS = [
     { href: '/', label: 'صفحه اصلی', icon: Home },
@@ -114,25 +120,41 @@ export const MobileHeader: React.FC = () => {
                     </div>
                 </div>
                 {!!categories?.data?.length && (
-                    <nav
-                        aria-label='دسته‌بندی محصولات'
-                        className='flex items-center gap-1 overflow-x-auto border-t border-border/70 px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-                    >
-                        {categories.data.map(category => (
-                            <Link
-                                key={category.id}
-                                href={`/products?categoryId=${encodeURIComponent(category.id)}`}
-                                aria-current={activeCategoryId === category.id ? 'page' : undefined}
-                                onClick={() => setActiveCategoryId(category.id)}
-                                className={cn(
-                                    'shrink-0 rounded-full px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-primary',
-                                    activeCategoryId === category.id && 'bg-accent font-semibold text-primary',
-                                )}
-                            >
-                                {category.name}
-                            </Link>
-                        ))}
-                    </nav>
+                    <div className='border-t border-border/70 px-3 py-2'>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant='outline'
+                                    size='sm'
+                                    className='w-full justify-between rounded-full'
+                                >
+                                    <span className='truncate'>
+                                        {categories.data.find(category => category.id === activeCategoryId)?.name ??
+                                            'دسته‌بندی محصولات'}
+                                    </span>
+                                    <ChevronDown className='size-4' aria-hidden='true' />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align='start' className='max-h-72 w-[calc(100vw-1.5rem)]'>
+                                {categories.data.map(category => (
+                                    <DropdownMenuItem
+                                        key={category.id}
+                                        asChild
+                                        className={cn(activeCategoryId === category.id && 'bg-accent text-primary')}
+                                    >
+                                        <Link
+                                            href={`/products?categoryId=${encodeURIComponent(category.id)}`}
+                                            aria-current={activeCategoryId === category.id ? 'page' : undefined}
+                                            onClick={() => setActiveCategoryId(category.id)}
+                                            className='w-full'
+                                        >
+                                            {category.name}
+                                        </Link>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
                 )}
             </header>
             <nav

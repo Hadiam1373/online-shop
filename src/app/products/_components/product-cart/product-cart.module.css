@@ -1,5 +1,5 @@
 @reference "../../../globals.css";
 
 .products__item {
-    @apply bg-card rounded-2xl border border-border p-3 md:p-4 flex flex-col gap-2 cursor-pointer transition-shadow hover:shadow-md;
+    @apply min-w-0 cursor-pointer flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card p-3 shadow-sm transition-[box-shadow,border-color] hover:border-primary/25 hover:shadow-lg md:p-4;
 }

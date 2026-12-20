@@ -29,6 +29,7 @@ const ProductsContent = () => {
         setSort,
         hasActiveFilters,
         clearFilters,
+        rangeError,
     } = useProducts();
 
     const selectedCategory = categories?.data?.find(category => category.id === categoryId);
@@ -63,12 +64,20 @@ const ProductsContent = () => {
                 setSort={setSort}
                 hasActiveFilters={hasActiveFilters}
                 clearFilters={clearFilters}
+                rangeError={rangeError}
             />
 
             {!isProductsLoading && (
-                <Typography variant='body2' className='text-muted-foreground'>
-                    {total.toLocaleString('fa')} محصول پیدا شد
-                </Typography>
+                <div className='flex items-center justify-between gap-3'>
+                    <Typography variant='body2' className='text-muted-foreground'>
+                        {total.toLocaleString('fa')} محصول پیدا شد
+                    </Typography>
+                    {hasActiveFilters && (
+                        <span className='rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary'>
+                            فیلتر فعال
+                        </span>
+                    )}
+                </div>
             )}
 
             {isProductsLoading ? (
