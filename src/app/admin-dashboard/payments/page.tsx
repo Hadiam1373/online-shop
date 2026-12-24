@@ -23,7 +23,7 @@ export default function PaymentsPage() {
                         {payments?.data.map(p => (
                             <tr key={p.id} className='border-t border-border'>
                                 <td className='py-2'>{p.id}</td>
-                                <td className='py-2'>{p.amount}</td>
+                                <td className='py-2'>{p.amount?.toLocaleString('fa')}</td>
                                 <td className='py-2'>
                                     <OrderStatusBadge status={p.status} />
                                 </td>

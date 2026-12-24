@@ -3,7 +3,7 @@ import { HeaderTitle } from '@/components';
 import styles from './admin-dashboard.module.css';
 import { Typography } from '@/components/ui/typography';
 import { useRouter } from 'next/navigation';
-import { Package, FolderTree, Ticket, ShoppingBag, CreditCard, MessageSquareText, Users2, ArrowLeft } from 'lucide-react';
+import { Package, FolderTree, Ticket, ShoppingBag, CreditCard, MessageSquareText, Users2, ArrowLeft, ChartNoAxesCombined } from 'lucide-react';
 
 const QUICK_LINKS = [
     { href: '/admin-dashboard/products', label: 'مدیریت محصولات', icon: Package },
@@ -12,7 +12,8 @@ const QUICK_LINKS = [
     { href: '/admin-dashboard/orders', label: 'سفارشات', icon: ShoppingBag },
     { href: '/admin-dashboard/payments', label: 'پرداخت‌ها', icon: CreditCard },
     { href: '/admin-dashboard/reviews', label: 'نظرات', icon: MessageSquareText },
-    { href: '/admin-dashboard/users', label: 'کاربران و گزارش‌ها', icon: Users2 },
+    { href: '/admin-dashboard/users', label: 'کاربران', icon: Users2 },
+    { href: '/admin-dashboard/reports', label: 'گزارشات', icon: ChartNoAxesCombined },
 ];
 
 export default function AdminPage() {

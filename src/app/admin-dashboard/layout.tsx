@@ -27,6 +27,8 @@ import {
     MessageSquareText,
     Users2,
     ShieldCheck,
+    ChartNoAxesCombined,
+    RefreshCcw,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -37,7 +39,9 @@ const NAV_ITEMS = [
     { href: '/admin-dashboard/orders', label: 'سفارشات', icon: ShoppingBag },
     { href: '/admin-dashboard/payments', label: 'پرداخت‌ها', icon: CreditCard },
     { href: '/admin-dashboard/reviews', label: 'نظرات', icon: MessageSquareText },
-    { href: '/admin-dashboard/users', label: 'کاربران و گزارش‌ها', icon: Users2 },
+    { href: '/admin-dashboard/users', label: 'کاربران', icon: Users2 },
+    { href: '/admin-dashboard/reports', label: 'گزارشات', icon: ChartNoAxesCombined },
+    { href: '/admin-dashboard/product-sync', label: 'به‌روزرسانی محصولات', icon: RefreshCcw },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
