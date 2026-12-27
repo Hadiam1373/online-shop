@@ -33,19 +33,26 @@ export default function CheckoutPage() {
         address: '',
         postalCode: '',
         deliveryNotes: '',
+        shippingMethod: '' as '' | 'TEHRAN_COURIER_COD' | 'POST' | 'TIPAX',
     });
 
     useEffect(() => {
         if (!profile) return;
+        const province = profile.province ?? '';
         setForm(current => ({
             ...current,
             firstName: profile.firstName ?? '',
             lastName: profile.lastName ?? '',
-            province: profile.province ?? '',
+            province,
             city: profile.city ?? '',
             address: profile.address ?? '',
             postalCode: profile.postalCode ?? '',
             deliveryNotes: profile.deliveryNotes ?? '',
+            shippingMethod: /^(تهران|tehran)$/i.test(province.trim())
+                ? 'TEHRAN_COURIER_COD'
+                : province.trim()
+                  ? 'POST'
+                  : '',
         }));
     }, [profile]);
 
@@ -67,9 +74,26 @@ export default function CheckoutPage() {
         (total, item) => total + getCurrentProductPrice(item.product) * item.quantity,
         0,
     );
+    const isTehranProvince = /^(تهران|tehran)$/i.test(form.province.trim());
+    const shippingLabel =
+        form.shippingMethod === 'TEHRAN_COURIER_COD'
+            ? 'پیک تهران — پس کرایه'
+            : form.shippingMethod === 'POST'
+              ? 'پست'
+              : form.shippingMethod === 'TIPAX'
+                ? 'تیپاکس'
+                : 'انتخاب نشده';
 
     const updateField = (field: keyof typeof form, value: string) => {
-        setForm(current => ({ ...current, [field]: value }));
+        setForm(current => {
+            const next = { ...current, [field]: value };
+            if (field === 'province') {
+                const tehran = /^(تهران|tehran)$/i.test(value.trim());
+                if (tehran) next.shippingMethod = 'TEHRAN_COURIER_COD';
+                else if (current.shippingMethod === 'TEHRAN_COURIER_COD' || !current.shippingMethod) next.shippingMethod = 'POST';
+            }
+            return next;
+        });
     };
 
     const submit = async (event: FormEvent) => {
@@ -81,9 +105,22 @@ export default function CheckoutPage() {
             setError('لطفاً تمام مشخصات تحویل را کامل کنید.');
             return;
         }
+        const shippingMethod = form.shippingMethod;
+        if (!shippingMethod) {
+            setError('لطفاً نحوه ارسال را انتخاب کنید.');
+            return;
+        }
+        if (isTehranProvince && shippingMethod !== 'TEHRAN_COURIER_COD') {
+            setError('برای تهران فقط روش پیک پس‌کرایه قابل انتخاب است.');
+            return;
+        }
+        if (!isTehranProvince && shippingMethod === 'TEHRAN_COURIER_COD') {
+            setError('پیک فقط برای ارسال‌های تهران قابل انتخاب است.');
+            return;
+        }
 
         try {
-            const result = await createOrder.mutateAsync(form);
+            const result = await createOrder.mutateAsync({ ...form, shippingMethod });
             await clearCart.mutateAsync();
             await queryClient.invalidateQueries({ queryKey: ['cart'] });
             const payment = await startPayment.mutateAsync({ orderId: result.order.id });
@@ -122,6 +159,33 @@ export default function CheckoutPage() {
                     <div className='sm:col-span-2'>
                         <Input label='نشانی کامل' value={form.address} onChange={event => updateField('address', event.target.value)} />
                     </div>
+                    <div className='sm:col-span-2'>
+                        <label className='mb-2 block text-sm font-medium'>نحوه ارسال</label>
+                        {isTehranProvince ? (
+                            <label className='flex items-center gap-2 rounded-md border p-3'>
+                                <input
+                                    type='radio'
+                                    name='shippingMethod'
+                                    checked={form.shippingMethod === 'TEHRAN_COURIER_COD'}
+                                    onChange={() => updateField('shippingMethod', 'TEHRAN_COURIER_COD')}
+                                />
+                                پیک تهران — پس کرایه
+                            </label>
+                        ) : form.province.trim() ? (
+                            <div className='grid gap-2 sm:grid-cols-2'>
+                                <label className='flex items-center gap-2 rounded-md border p-3'>
+                                    <input type='radio' name='shippingMethod' checked={form.shippingMethod === 'POST'} onChange={() => updateField('shippingMethod', 'POST')} />
+                                    پست
+                                </label>
+                                <label className='flex items-center gap-2 rounded-md border p-3'>
+                                    <input type='radio' name='shippingMethod' checked={form.shippingMethod === 'TIPAX'} onChange={() => updateField('shippingMethod', 'TIPAX')} />
+                                    تیپاکس
+                                </label>
+                            </div>
+                        ) : (
+                            <Typography variant='body2' className='text-muted-foreground'>ابتدا استان را وارد کنید.</Typography>
+                        )}
+                    </div>
                 </Card>
             </div>
 
@@ -138,6 +202,15 @@ export default function CheckoutPage() {
                 <div className='flex items-center justify-between border-t border-border pt-4'>
                     <Typography variant='body2' weight='bold'>جمع کل</Typography>
                     <Typography variant='body2' weight='bold' className='text-primary'>{formatToman(subtotal)}</Typography>
+                </div>
+                <div className='rounded-md border p-3'>
+                    <Typography variant='body2' weight='bold'>فاکتور نهایی</Typography>
+                    <Typography variant='body2' className='mt-2 block'>نحوه ارسال: {shippingLabel}</Typography>
+                    <Typography variant='body2' className='block'>
+                        {form.shippingMethod === 'TEHRAN_COURIER_COD'
+                            ? 'هزینه پیک پس‌کرایه؛ مبلغ پیک در تحویل پرداخت می‌شود.'
+                            : 'هزینه ارسال مطابق تعرفه و روش حمل نهایی تعیین می‌شود.'}
+                    </Typography>
                 </div>
                 <Button
                     type='submit'

@@ -8,6 +8,13 @@ import { Typography } from '@/components/ui/typography';
 import styles from '../user-dashboard.module.css';
 import { useOrders } from './orders.model';
 
+const shippingLabel = (method?: string | null) => {
+    if (method === 'TEHRAN_COURIER_COD') return 'پیک تهران — پس کرایه';
+    if (method === 'POST') return 'پست';
+    if (method === 'TIPAX') return 'تیپاکس';
+    return '---';
+};
+
 const Orders = () => {
     const { orders, isPending, currentOrderStatus, handleCancelOrder, handleStartPayment, openModal, setOpenModal } = useOrders();
 
@@ -22,6 +29,7 @@ const Orders = () => {
                     label: 'نشانی تحویل',
                     value: [order.province, order.city, order.address, order.postalCode].filter(Boolean).join('، ') || '---',
                 },
+                { label: 'نحوه ارسال', value: shippingLabel(order.shippingMethod) },
                 { label: 'مبلغ', value: order.total },
                 { label: 'وضعیت', value: currentOrderStatus(order.status) },
             ],
@@ -62,7 +70,7 @@ const Orders = () => {
             <HeaderTitle title='سفارشات کاربر' />
 
             <DesktopTable
-                head={['ردیف', 'نام محصول', 'قیمت', 'تعداد', 'گیرنده', 'شماره تماس', 'نشانی تحویل', 'وضعیت سفارش', 'تاریخ خرید', 'عملیات']}
+                head={['ردیف', 'نام محصول', 'قیمت', 'تعداد', 'گیرنده', 'شماره تماس', 'نشانی تحویل', 'نحوه ارسال', 'وضعیت سفارش', 'تاریخ خرید', 'عملیات']}
                 isLoading={isPending}
                 isShowEmptyState={!orders?.data?.length}
                 body={
@@ -77,6 +85,7 @@ const Orders = () => {
                                     <td>{[item.recipientFirstName, item.recipientLastName].filter(Boolean).join(' ') || '---'}</td>
                                     <td>{item.recipientPhone || '---'}</td>
                                     <td>{[item.province, item.city, item.address, item.postalCode].filter(Boolean).join('، ') || '---'}</td>
+                                    <td>{shippingLabel(item.shippingMethod)}</td>
                                     <td>{currentOrderStatus(item.status)}</td>
                                     <td>{new Date(item.createdAt).toLocaleDateString('fa-IR')}</td>
                                     <td>
