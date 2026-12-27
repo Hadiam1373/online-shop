@@ -7,7 +7,12 @@ export interface IOrderCreate {
     address: string;
     postalCode: string;
     deliveryNotes?: string;
-    shippingMethod: 'TEHRAN_COURIER_COD' | 'POST' | 'TIPAX';
+    shippingMethod: 'TIPAX' | 'PICKUP' | 'BAR' | 'CHAPAR';
+    latitude?: number;
+    longitude?: number;
+    houseNumber?: string;
+    floor?: string;
+    unit?: string;
 }
 
 export interface IOrderCreateResponse {
@@ -62,6 +67,9 @@ export interface IOrder {
     deliveryNotes: string | null;
     shippingMethod: string | null;
     shippingCost: number | null;
+    houseNumber: string | null;
+    floor: string | null;
+    unit: string | null;
     orderItems?: IOrderItem[];
     payment?: IOrderPayment;
 }

@@ -9,10 +9,26 @@ import styles from '../user-dashboard.module.css';
 import { useOrders } from './orders.model';
 
 const shippingLabel = (method?: string | null) => {
-    if (method === 'TEHRAN_COURIER_COD') return 'پیک تهران — پس کرایه';
-    if (method === 'POST') return 'پست';
     if (method === 'TIPAX') return 'تیپاکس';
+    if (method === 'PICKUP') return 'تحویل حضوری';
+    if (method === 'BAR') return 'ارسال باربری';
+    if (method === 'CHAPAR') return 'ارسال چاپار';
     return '---';
+};
+
+const deliveryAddressLabel = (order: {
+    province?: string | null;
+    city?: string | null;
+    address?: string | null;
+    postalCode?: string | null;
+    houseNumber?: string | null;
+    floor?: string | null;
+    unit?: string | null;
+}) => {
+    const parts = [order.province, order.city, order.address, order.houseNumber ? `پلاک ${order.houseNumber}` : null,
+        order.floor ? `طبقه ${order.floor}` : null, order.unit ? `واحد ${order.unit}` : null,
+        order.postalCode].filter(Boolean);
+    return parts.join('، ') || '---';
 };
 
 const Orders = () => {
@@ -27,7 +43,7 @@ const Orders = () => {
                 { label: 'شماره تماس', value: order.recipientPhone || '---' },
                 {
                     label: 'نشانی تحویل',
-                    value: [order.province, order.city, order.address, order.postalCode].filter(Boolean).join('، ') || '---',
+                    value: deliveryAddressLabel(order),
                 },
                 { label: 'نحوه ارسال', value: shippingLabel(order.shippingMethod) },
                 { label: 'مبلغ', value: order.total },
@@ -84,7 +100,7 @@ const Orders = () => {
                                     <td>{order.quantity}</td>
                                     <td>{[item.recipientFirstName, item.recipientLastName].filter(Boolean).join(' ') || '---'}</td>
                                     <td>{item.recipientPhone || '---'}</td>
-                                    <td>{[item.province, item.city, item.address, item.postalCode].filter(Boolean).join('، ') || '---'}</td>
+                                    <td>{deliveryAddressLabel(item)}</td>
                                     <td>{shippingLabel(item.shippingMethod)}</td>
                                     <td>{currentOrderStatus(item.status)}</td>
                                     <td>{new Date(item.createdAt).toLocaleDateString('fa-IR')}</td>

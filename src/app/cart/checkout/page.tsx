@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,9 +15,11 @@ import { formatToman, getCurrentProductPrice } from '@/lib/pricing';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
+import { Textarea } from '@/components/ui/textarea';
+
+const AddressMap = dynamic(() => import('./AddressMap'), { ssr: false });
 
 export default function CheckoutPage() {
-    const router = useRouter();
     const queryClient = useQueryClient();
     const { data: cartData, isLoading } = useGetCart();
     const { data: profile, isLoading: isProfileLoading } = useGetProfile();
@@ -33,7 +35,12 @@ export default function CheckoutPage() {
         address: '',
         postalCode: '',
         deliveryNotes: '',
-        shippingMethod: '' as '' | 'TEHRAN_COURIER_COD' | 'POST' | 'TIPAX',
+        houseNumber: '',
+        floor: '',
+        unit: '',
+        shippingMethod: '' as '' | 'TIPAX' | 'PICKUP' | 'BAR' | 'CHAPAR',
+        latitude: undefined as number | undefined,
+        longitude: undefined as number | undefined,
     });
 
     useEffect(() => {
@@ -48,74 +55,104 @@ export default function CheckoutPage() {
             address: profile.address ?? '',
             postalCode: profile.postalCode ?? '',
             deliveryNotes: profile.deliveryNotes ?? '',
-            shippingMethod: /^(تهران|tehran)$/i.test(province.trim())
-                ? 'TEHRAN_COURIER_COD'
-                : province.trim()
-                  ? 'POST'
-                  : '',
+            houseNumber: (profile as { houseNumber?: string }).houseNumber ?? '',
+            floor: (profile as { floor?: string }).floor ?? '',
+            unit: (profile as { unit?: string }).unit ?? '',
+            shippingMethod: '',
+            latitude: (profile as { latitude?: number }).latitude,
+            longitude: (profile as { longitude?: number }).longitude,
         }));
     }, [profile]);
 
+    const updateField = (field: keyof typeof form, value: string) => {
+        setForm(current => ({ ...current, [field]: value }));
+    };
+
+    const handleLocationSelected = useCallback(
+        (location: {
+            latitude: number;
+            longitude: number;
+            address: string;
+            province?: string;
+            city?: string;
+            postalCode?: string;
+            houseNumber?: string;
+        }) => {
+            setForm(current => ({
+                ...current,
+                latitude: location.latitude,
+                longitude: location.longitude,
+                address: location.address || current.address,
+                province: location.province || current.province,
+                city: location.city || current.city,
+                postalCode: location.postalCode || current.postalCode,
+                houseNumber: location.houseNumber || current.houseNumber,
+            }));
+        },
+        [],
+    );
+
     if (isLoading || isProfileLoading) {
-        return <div className='flex min-h-[50vh] items-center justify-center'><Spinner /></div>;
+        return (
+            <div className='flex min-h-[50vh] items-center justify-center'>
+                <Spinner />
+            </div>
+        );
     }
 
     const items = cartData?.cart.cartItems ?? [];
     if (items.length === 0) {
         return (
             <div className='mx-auto mt-12 max-w-xl px-4 text-center'>
-                <Typography variant='subtitle1' weight='bold'>سبد خرید شما خالی است</Typography>
-                <Button asChild className='mt-4'><Link href='/products'>مشاهده محصولات</Link></Button>
+                <Typography variant='subtitle1' weight='bold'>
+                    سبد خرید شما خالی است
+                </Typography>
+                <Button asChild className='mt-4'>
+                    <Link href='/products'>مشاهده محصولات</Link>
+                </Button>
             </div>
         );
     }
 
-    const subtotal = items.reduce(
-        (total, item) => total + getCurrentProductPrice(item.product) * item.quantity,
-        0,
-    );
-    const isTehranProvince = /^(تهران|tehran)$/i.test(form.province.trim());
-    const shippingLabel =
-        form.shippingMethod === 'TEHRAN_COURIER_COD'
-            ? 'پیک تهران — پس کرایه'
-            : form.shippingMethod === 'POST'
-              ? 'پست'
-              : form.shippingMethod === 'TIPAX'
-                ? 'تیپاکس'
-                : 'انتخاب نشده';
-
-    const updateField = (field: keyof typeof form, value: string) => {
-        setForm(current => {
-            const next = { ...current, [field]: value };
-            if (field === 'province') {
-                const tehran = /^(تهران|tehran)$/i.test(value.trim());
-                if (tehran) next.shippingMethod = 'TEHRAN_COURIER_COD';
-                else if (current.shippingMethod === 'TEHRAN_COURIER_COD' || !current.shippingMethod) next.shippingMethod = 'POST';
-            }
-            return next;
-        });
+    const subtotal = items.reduce((total, item) => total + getCurrentProductPrice(item.product) * item.quantity, 0);
+    const shippingCosts: Record<Exclude<typeof form.shippingMethod, ''>, number> = {
+        TIPAX: 20000,
+        PICKUP: 0,
+        BAR: 295000,
+        CHAPAR: 25000,
     };
+    const shippingCost = form.shippingMethod ? shippingCosts[form.shippingMethod] : 0;
+    const estimatedTotal = subtotal * 1.1 + shippingCost;
+    const shippingLabel =
+        form.shippingMethod === 'TIPAX'
+            ? 'تیپاکس'
+            : form.shippingMethod === 'PICKUP'
+              ? 'تحویل حضوری'
+              : form.shippingMethod === 'BAR'
+                ? 'ارسال باربری'
+                : form.shippingMethod === 'CHAPAR'
+                  ? 'ارسال چاپار'
+                  : 'انتخاب نشده';
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
         setError('');
 
-        if (!form.firstName.trim() || !form.lastName.trim() || !form.province.trim() ||
-            !form.city.trim() || !form.address.trim() || !form.postalCode.trim()) {
-            setError('لطفاً تمام مشخصات تحویل را کامل کنید.');
+        if (
+            !form.firstName.trim() ||
+            !form.lastName.trim() ||
+            !form.province.trim() ||
+            !form.city.trim() ||
+            !form.address.trim() ||
+            !form.houseNumber.trim() ||
+            !form.postalCode.trim()
+        ) {
+            setError('لطفاً تمام مشخصات تحویل، شامل پلاک و کد پستی، را کامل کنید.');
             return;
         }
         const shippingMethod = form.shippingMethod;
         if (!shippingMethod) {
             setError('لطفاً نحوه ارسال را انتخاب کنید.');
-            return;
-        }
-        if (isTehranProvince && shippingMethod !== 'TEHRAN_COURIER_COD') {
-            setError('برای تهران فقط روش پیک پس‌کرایه قابل انتخاب است.');
-            return;
-        }
-        if (!isTehranProvince && shippingMethod === 'TEHRAN_COURIER_COD') {
-            setError('پیک فقط برای ارسال‌های تهران قابل انتخاب است.');
             return;
         }
 
@@ -155,71 +192,116 @@ export default function CheckoutPage() {
                     <Input label='استان' value={form.province} onChange={event => updateField('province', event.target.value)} />
                     <Input label='شهر' value={form.city} onChange={event => updateField('city', event.target.value)} />
                     <Input label='کد پستی' value={form.postalCode} onChange={event => updateField('postalCode', event.target.value)} />
-                    <Input label='توضیحات تحویل' value={form.deliveryNotes} onChange={event => updateField('deliveryNotes', event.target.value)} />
+                    <Input label='پلاک' value={form.houseNumber} onChange={event => updateField('houseNumber', event.target.value)} />
+                    <Input label='طبقه' value={form.floor} onChange={event => updateField('floor', event.target.value)} />
+                    <Input label='واحد' value={form.unit} onChange={event => updateField('unit', event.target.value)} />
+                    <Input
+                        label='توضیحات تحویل'
+                        value={form.deliveryNotes}
+                        onChange={event => updateField('deliveryNotes', event.target.value)}
+                        className='sm:col-span-2'
+                    />
                     <div className='sm:col-span-2'>
-                        <Input label='نشانی کامل' value={form.address} onChange={event => updateField('address', event.target.value)} />
+                        <Textarea label='نشانی کامل' value={form.address} onChange={event => updateField('address', event.target.value)} />
+                    </div>
+                    <div className='sm:col-span-2'>
+                        <Typography variant='body2' weight='bold' className='mb-2 block'>
+                            انتخاب محل دقیق تحویل روی نقشه
+                        </Typography>
+                        <AddressMap latitude={form.latitude} longitude={form.longitude} onLocationSelected={handleLocationSelected} />
                     </div>
                     <div className='sm:col-span-2'>
                         <label className='mb-2 block text-sm font-medium'>نحوه ارسال</label>
-                        {isTehranProvince ? (
-                            <label className='flex items-center gap-2 rounded-md border p-3'>
-                                <input
-                                    type='radio'
-                                    name='shippingMethod'
-                                    checked={form.shippingMethod === 'TEHRAN_COURIER_COD'}
-                                    onChange={() => updateField('shippingMethod', 'TEHRAN_COURIER_COD')}
-                                />
-                                پیک تهران — پس کرایه
-                            </label>
-                        ) : form.province.trim() ? (
-                            <div className='grid gap-2 sm:grid-cols-2'>
-                                <label className='flex items-center gap-2 rounded-md border p-3'>
-                                    <input type='radio' name='shippingMethod' checked={form.shippingMethod === 'POST'} onChange={() => updateField('shippingMethod', 'POST')} />
-                                    پست
+                        <div className='grid gap-3 sm:grid-cols-2'>
+                            {(
+                                [
+                                    [
+                                        'TIPAX',
+                                        'تیپاکس',
+                                        '۲۰٬۰۰۰ تومان',
+                                        'بعد از تایید نهایی قابل واریز است. هزینه ارسال پس‌کرایه است و هزینه دریافتی، هزینه بسته‌بندی می‌باشد. مخصوص کالاهای سبک. شماره کارت سوال شود. لطفاً قوانین ارسال را حتماً مطالعه فرمایید. شماره بخش پردازش: ۰۹۱۲۲۲۸۲۰۹۷',
+                                    ],
+                                    [
+                                        'PICKUP',
+                                        'تحویل حضوری',
+                                        '',
+                                        'بعد از تایید واریز شود. شماره تماس پشتیبانی: ۰۹۳۰۱۹۰۲۵۲۲. زمان تحویل باید سوال شود.',
+                                    ],
+                                    [
+                                        'BAR',
+                                        'ارسال باربری',
+                                        '۲۹۵٬۰۰۰ تومان',
+                                        'برای خریدهای با وزن زیاد، ارسال باربری برای تمام استان‌ها. همیشه شماره کارت برای واریز سوال شود و بعد از تایید، واریز انجام شود. هزینه شهری به عهده مشتری است و بار پس‌کرایه است. فقط خریدهای بالای ۲۰۰ میلیون تومان شامل تخفیف شهری می‌شوند.',
+                                    ],
+                                    [
+                                        'CHAPAR',
+                                        'ارسال چاپار',
+                                        '۲۵٬۰۰۰ تومان',
+                                        'ارسال از طریق چاپار؛ هزینه پس‌کرایه است و هزینه دریافتی، هزینه بسته‌بندی است.',
+                                    ],
+                                ] as const
+                            ).map(([value, title, price, description]) => (
+                                <label key={value} className='flex cursor-pointer gap-3 rounded-md border p-3'>
+                                    <input
+                                        type='radio'
+                                        name='shippingMethod'
+                                        checked={form.shippingMethod === value}
+                                        onChange={() => updateField('shippingMethod', value)}
+                                    />
+                                    <span>
+                                        <span className='block font-medium'>{title}</span>
+                                        {price && <span className='block text-sm text-primary'>{price}</span>}
+                                        <span className='mt-1 block text-xs leading-5 text-muted-foreground'>{description}</span>
+                                    </span>
                                 </label>
-                                <label className='flex items-center gap-2 rounded-md border p-3'>
-                                    <input type='radio' name='shippingMethod' checked={form.shippingMethod === 'TIPAX'} onChange={() => updateField('shippingMethod', 'TIPAX')} />
-                                    تیپاکس
-                                </label>
-                            </div>
-                        ) : (
-                            <Typography variant='body2' className='text-muted-foreground'>ابتدا استان را وارد کنید.</Typography>
-                        )}
+                            ))}
+                        </div>
                     </div>
                 </Card>
             </div>
 
             <Card className='h-fit gap-4 p-5 md:sticky md:top-28'>
-                <Typography variant='body1' weight='bold'>خلاصه سفارش</Typography>
+                <Typography variant='body1' weight='bold'>
+                    خلاصه سفارش
+                </Typography>
                 {items.map(item => (
                     <div key={item.id} className='flex items-center justify-between border-b border-border pb-3 last:border-0'>
-                        <Typography variant='body2'>{item.product.name} × {item.quantity.toLocaleString('fa-IR')}</Typography>
+                        <Typography variant='body2'>
+                            {item.product.name} × {item.quantity.toLocaleString('fa-IR')}
+                        </Typography>
                         <Typography variant='body2' weight='bold'>
                             {formatToman(getCurrentProductPrice(item.product) * item.quantity)}
                         </Typography>
                     </div>
                 ))}
                 <div className='flex items-center justify-between border-t border-border pt-4'>
-                    <Typography variant='body2' weight='bold'>جمع کل</Typography>
-                    <Typography variant='body2' weight='bold' className='text-primary'>{formatToman(subtotal)}</Typography>
-                </div>
-                <div className='rounded-md border p-3'>
-                    <Typography variant='body2' weight='bold'>فاکتور نهایی</Typography>
-                    <Typography variant='body2' className='mt-2 block'>نحوه ارسال: {shippingLabel}</Typography>
-                    <Typography variant='body2' className='block'>
-                        {form.shippingMethod === 'TEHRAN_COURIER_COD'
-                            ? 'هزینه پیک پس‌کرایه؛ مبلغ پیک در تحویل پرداخت می‌شود.'
-                            : 'هزینه ارسال مطابق تعرفه و روش حمل نهایی تعیین می‌شود.'}
+                    <Typography variant='body2' weight='bold'>
+                        جمع کل
+                    </Typography>
+                    <Typography variant='body2' weight='bold' className='text-primary'>
+                        {formatToman(subtotal)}
                     </Typography>
                 </div>
-                <Button
-                    type='submit'
-                    size='lg'
-                    disabled={createOrder.isPending || clearCart.isPending || startPayment.isPending}
-                >
+                <div className='rounded-md border p-3'>
+                    <Typography variant='body2' weight='bold'>
+                        فاکتور نهایی
+                    </Typography>
+                    <Typography variant='body2' className='mt-2 block'>
+                        نحوه ارسال: {shippingLabel}
+                    </Typography>
+                    <Typography variant='body2' className='block'>
+                        هزینه ارسال/بسته‌بندی: {formatToman(shippingCost)}
+                    </Typography>
+                    <Typography variant='body2' weight='bold' className='mt-2 block'>
+                        مبلغ تقریبی قابل پرداخت: {formatToman(estimatedTotal)}
+                    </Typography>
+                </div>
+                <Button type='submit' size='lg' disabled={createOrder.isPending || clearCart.isPending || startPayment.isPending}>
                     {createOrder.isPending || startPayment.isPending ? 'در حال پردازش…' : 'ثبت و پرداخت سفارش'}
                 </Button>
-                <Button asChild variant='outline'><Link href='/cart'>بازگشت به سبد خرید</Link></Button>
+                <Button asChild variant='outline'>
+                    <Link href='/cart'>بازگشت به سبد خرید</Link>
+                </Button>
             </Card>
         </form>
     );
