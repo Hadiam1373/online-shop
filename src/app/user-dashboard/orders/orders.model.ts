@@ -6,7 +6,12 @@ import { useState } from 'react';
 export const useOrders = () => {
     const [openModal, setOpenModal] = useState(false);
     const [page, setPage] = useState(1);
-    const { data, isPending, isError } = useGetOrders({ params: { limit: 5, page: page } });
+    const { data, isPending, isError } = useGetOrders({
+        params: { limit: 5, page: page },
+        queryOptions: {
+            refetchInterval: 10000,
+        },
+    });
     const { mutate: cancelOrder } = useCancelOrder();
     const { mutateAsync: startPayment } = useStartZarinpalPayment();
     const queryClient = useQueryClient();
@@ -17,7 +22,7 @@ export const useOrders = () => {
                 return 'در انتظار پرداخت';
             case 'PAID':
                 return 'پرداخت شده';
-            case 'SHIPED':
+            case 'SHIPPED':
                 return 'ارسال شده';
             case 'DELIVERED':
                 return 'تحویل داده شده';

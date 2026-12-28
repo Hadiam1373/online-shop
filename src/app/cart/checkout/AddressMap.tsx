@@ -38,6 +38,7 @@ function MapCenter({ latitude, longitude, zoom }: { latitude: number; longitude:
 }
 
 export default function AddressMap({ latitude, longitude, onLocationSelected }: AddressMapProps) {
+    const [isMounted, setIsMounted] = useState(false);
     const [position, setPosition] = useState<[number, number]>(
         typeof latitude === 'number' && typeof longitude === 'number'
             ? [latitude, longitude]
@@ -47,6 +48,10 @@ export default function AddressMap({ latitude, longitude, onLocationSelected }: 
     const [gettingLocation, setGettingLocation] = useState(false);
     const [locationError, setLocationError] = useState('');
     const [mapZoom, setMapZoom] = useState(13);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     useEffect(() => {
         if (typeof latitude === 'number' && typeof longitude === 'number') {
@@ -159,26 +164,30 @@ export default function AddressMap({ latitude, longitude, onLocationSelected }: 
             {locationError && (
                 <div role='alert' className='mb-3 text-sm text-destructive'>{locationError}</div>
             )}
-            <MapContainer
-                center={position}
-                zoom={13}
-                scrollWheelZoom
-                className='h-72 min-h-72 w-full rounded-lg border'
-            >
-                <TileLayer
-                    attribution='&copy; OpenStreetMap contributors'
-                    url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                />
-                <Marker
-                    position={position}
-                    icon={markerIcon}
-                    draggable
-                    eventHandlers={{ dragend: handleDragEnd }}
-                />
-                <MapEvents />
-                <MapSizeFixer />
-                <MapCenter latitude={position[0]} longitude={position[1]} zoom={mapZoom} />
-            </MapContainer>
+            {isMounted ? (
+                <MapContainer
+                    center={position}
+                    zoom={13}
+                    scrollWheelZoom
+                    className='h-72 min-h-72 w-full rounded-lg border'
+                >
+                    <TileLayer
+                        attribution='&copy; OpenStreetMap contributors'
+                        url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+                    />
+                    <Marker
+                        position={position}
+                        icon={markerIcon}
+                        draggable
+                        eventHandlers={{ dragend: handleDragEnd }}
+                    />
+                    <MapEvents />
+                    <MapSizeFixer />
+                    <MapCenter latitude={position[0]} longitude={position[1]} zoom={mapZoom} />
+                </MapContainer>
+            ) : (
+                <div className='h-72 min-h-72 w-full animate-pulse rounded-lg border bg-muted' />
+            )}
             {loading && (
                 <div className='absolute inset-x-0 bottom-3 mx-auto w-fit rounded-md bg-background px-3 py-1 text-xs shadow'>
                     در حال یافتن آدرس...

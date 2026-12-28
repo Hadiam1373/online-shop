@@ -5,6 +5,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { DesktopTable } from '@/components/ui/table/desktop-table';
 import { MobileCardTable } from '@/components/ui/table/mobile-table';
 import { Typography } from '@/components/ui/typography';
+import { Card } from '@/components/ui/card';
+import { useGetOrder } from '@/lib/api/orders/orders.query';
+import { useSearchParams } from 'next/navigation';
 import styles from '../user-dashboard.module.css';
 import { useOrders } from './orders.model';
 
@@ -12,7 +15,7 @@ const shippingLabel = (method?: string | null) => {
     if (method === 'TIPAX') return 'تیپاکس';
     if (method === 'PICKUP') return 'تحویل حضوری';
     if (method === 'BAR') return 'ارسال باربری';
-    if (method === 'CHAPAR') return 'ارسال چاپار';
+    if (method === 'CHAPAR') return 'ارسال با پیک';
     return '---';
 };
 
@@ -33,6 +36,27 @@ const deliveryAddressLabel = (order: {
 
 const Orders = () => {
     const { orders, isPending, currentOrderStatus, handleCancelOrder, handleStartPayment, openModal, setOpenModal } = useOrders();
+    const searchParams = useSearchParams();
+    const requestedOrderId = searchParams.get('orderId');
+    const latestOrderId = !requestedOrderId ? orders?.data?.[0]?.id : undefined;
+    const trackedOrderId = requestedOrderId || latestOrderId;
+    const trackedOrder = useGetOrder(trackedOrderId || '', {
+        queryOptions: {
+            enabled: Boolean(trackedOrderId),
+            refetchInterval: 10000,
+        },
+    });
+
+    const orderStatusSteps = [
+        { status: 'PENDING', label: 'در انتظار پرداخت' },
+        { status: 'PAID', label: 'پرداخت شده' },
+        { status: 'SHIPPED', label: 'ارسال شده' },
+        { status: 'DELIVERED', label: 'تحویل داده شده' },
+    ];
+    const trackedStatus = trackedOrder.data?.status;
+    const trackedStatusIndex = trackedStatus === 'CANCELLED'
+        ? -1
+        : orderStatusSteps.findIndex(step => step.status === trackedStatus);
 
     const rows =
         orders?.data.map(order => ({
@@ -84,6 +108,52 @@ const Orders = () => {
     return (
         <div className={styles['form_wrapper']}>
             <HeaderTitle title='سفارشات کاربر' />
+
+            {trackedOrderId && trackedOrder.data && (
+                <Card className='mb-6 p-5'>
+                    <div className='flex flex-wrap items-start justify-between gap-3'>
+                        <div>
+                            <Typography variant='subtitle1' weight='bold'>
+                                وضعیت سفارش
+                            </Typography>
+                            <Typography variant='body2' className='mt-1 block text-muted-foreground'>
+                                شماره سفارش: <span dir='ltr' className='font-mono'>{trackedOrder.data.id}</span>
+                            </Typography>
+                        </div>
+                        <span className='rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary'>
+                            {currentOrderStatus(trackedOrder.data.status)}
+                        </span>
+                    </div>
+
+                    {trackedStatus === 'CANCELLED' ? (
+                        <Typography variant='body2' className='mt-5 text-destructive'>
+                            این سفارش لغو شده است.
+                        </Typography>
+                    ) : (
+                        <div className='mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4'>
+                            {orderStatusSteps.map((step, index) => {
+                                const isComplete = trackedStatusIndex >= index;
+                                return (
+                                    <div key={step.status} className='flex items-center gap-2'>
+                                        <span
+                                            className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                                                isComplete
+                                                    ? 'bg-primary text-primary-foreground'
+                                                    : 'border border-border bg-muted text-muted-foreground'
+                                            }`}
+                                        >
+                                            {index + 1}
+                                        </span>
+                                        <Typography variant='body2' className={isComplete ? 'text-primary' : 'text-muted-foreground'}>
+                                            {step.label}
+                                        </Typography>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </Card>
+            )}
 
             <DesktopTable
                 head={['ردیف', 'نام محصول', 'قیمت', 'تعداد', 'گیرنده', 'شماره تماس', 'نشانی تحویل', 'نحوه ارسال', 'وضعیت سفارش', 'تاریخ خرید', 'عملیات']}

@@ -7,7 +7,7 @@ export const currentOrderStatus = (status: string) => {
             return 'در انتظار پرداخت';
         case 'PAID':
             return 'پرداخت شده';
-        case 'SHIPED':
+        case 'SHIPPED':
             return 'ارسال شده';
         case 'DELIVERED':
             return 'تحویل داده شده';

@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -19,6 +19,26 @@ import { Textarea } from '@/components/ui/textarea';
 
 const AddressMap = dynamic(() => import('./AddressMap'), { ssr: false });
 
+const isTehranCity = (city: string) => {
+    const normalizedCity = city.trim();
+    return (
+        normalizedCity === 'تهران' ||
+        normalizedCity.toLowerCase() === 'tehran'
+    );
+};
+
+const normalizePostalCode = (value: string) => {
+    const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+    const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+
+    return value
+        .replace(/[۰-۹٠-٩]/g, digit => {
+            const persianIndex = persianDigits.indexOf(digit);
+            return String(persianIndex === -1 ? arabicDigits.indexOf(digit) : persianIndex);
+        })
+        .replace(/\D/g, '');
+};
+
 export default function CheckoutPage() {
     const queryClient = useQueryClient();
     const { data: cartData, isLoading } = useGetCart();
@@ -27,6 +47,8 @@ export default function CheckoutPage() {
     const startPayment = useStartZarinpalPayment();
     const clearCart = useClearCart();
     const [error, setError] = useState('');
+    const [errorAttempt, setErrorAttempt] = useState(0);
+    const errorRef = useRef<HTMLDivElement>(null);
     const [form, setForm] = useState({
         firstName: '',
         lastName: '',
@@ -46,26 +68,54 @@ export default function CheckoutPage() {
     useEffect(() => {
         if (!profile) return;
         const province = profile.province ?? '';
+        const city = profile.city ?? '';
         setForm(current => ({
             ...current,
             firstName: profile.firstName ?? '',
             lastName: profile.lastName ?? '',
             province,
-            city: profile.city ?? '',
+            city,
             address: profile.address ?? '',
-            postalCode: profile.postalCode ?? '',
+            postalCode: normalizePostalCode(profile.postalCode ?? ''),
             deliveryNotes: profile.deliveryNotes ?? '',
             houseNumber: (profile as { houseNumber?: string }).houseNumber ?? '',
             floor: (profile as { floor?: string }).floor ?? '',
             unit: (profile as { unit?: string }).unit ?? '',
-            shippingMethod: '',
+            shippingMethod: isTehranCity(city) ? 'CHAPAR' : '',
             latitude: (profile as { latitude?: number }).latitude,
             longitude: (profile as { longitude?: number }).longitude,
         }));
     }, [profile]);
 
+    useEffect(() => {
+        if (!error) return;
+
+        const frame = window.requestAnimationFrame(() => {
+            errorRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+            errorRef.current?.focus({ preventScroll: true });
+        });
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [error, errorAttempt]);
+
     const updateField = (field: keyof typeof form, value: string) => {
-        setForm(current => ({ ...current, [field]: value }));
+        setForm(current => {
+            if (field === 'city') {
+                const city = value.trim();
+                return {
+                    ...current,
+                    city: value,
+                    shippingMethod: isTehranCity(city) ? 'CHAPAR' : '',
+                };
+            }
+            if (field === 'postalCode') {
+                return { ...current, postalCode: normalizePostalCode(value).slice(0, 10) };
+            }
+            return { ...current, [field]: value };
+        });
     };
 
     const handleLocationSelected = useCallback(
@@ -85,8 +135,10 @@ export default function CheckoutPage() {
                 address: location.address || current.address,
                 province: location.province || current.province,
                 city: location.city || current.city,
-                postalCode: location.postalCode || current.postalCode,
+                postalCode: normalizePostalCode(location.postalCode || current.postalCode).slice(0, 10),
                 houseNumber: location.houseNumber || current.houseNumber,
+                shippingMethod:
+                    isTehranCity(location.city || current.city) ? 'CHAPAR' : '',
             }));
         },
         [],
@@ -119,8 +171,9 @@ export default function CheckoutPage() {
         TIPAX: 20000,
         PICKUP: 0,
         BAR: 295000,
-        CHAPAR: 25000,
+        CHAPAR: 0,
     };
+    const shippingRestrictedToTehran = isTehranCity(form.city);
     const shippingCost = form.shippingMethod ? shippingCosts[form.shippingMethod] : 0;
     const estimatedTotal = subtotal * 1.1 + shippingCost;
     const shippingLabel =
@@ -131,12 +184,17 @@ export default function CheckoutPage() {
               : form.shippingMethod === 'BAR'
                 ? 'ارسال باربری'
                 : form.shippingMethod === 'CHAPAR'
-                  ? 'ارسال چاپار'
+                  ? 'ارسال با پیک'
                   : 'انتخاب نشده';
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
         setError('');
+
+        const showError = (message: string) => {
+            setError(message);
+            setErrorAttempt(current => current + 1);
+        };
 
         if (
             !form.firstName.trim() ||
@@ -147,17 +205,42 @@ export default function CheckoutPage() {
             !form.houseNumber.trim() ||
             !form.postalCode.trim()
         ) {
-            setError('لطفاً تمام مشخصات تحویل، شامل پلاک و کد پستی، را کامل کنید.');
+            showError('لطفاً تمام مشخصات تحویل، شامل پلاک و کد پستی، را کامل کنید.');
+            return;
+        }
+        const normalizedPostalCode = normalizePostalCode(form.postalCode);
+        if (normalizedPostalCode.length !== 10) {
+            showError('کد پستی باید دقیقاً ۱۰ رقم باشد.');
             return;
         }
         const shippingMethod = form.shippingMethod;
         if (!shippingMethod) {
-            setError('لطفاً نحوه ارسال را انتخاب کنید.');
+            showError('لطفاً نحوه ارسال را انتخاب کنید.');
+            return;
+        }
+        if (isTehranCity(form.city) && shippingMethod !== 'CHAPAR') {
+            showError('برای شهر تهران فقط ارسال با پیک قابل انتخاب است.');
+            return;
+        }
+        if (!isTehranCity(form.city) && shippingMethod === 'CHAPAR') {
+            showError('ارسال با پیک فقط برای شهر تهران در دسترس است.');
             return;
         }
 
         try {
-            const result = await createOrder.mutateAsync({ ...form, shippingMethod });
+            const result = await createOrder.mutateAsync({
+                ...form,
+                postalCode: normalizedPostalCode,
+                shippingMethod,
+                latitude:
+                    typeof form.latitude === 'number' && Number.isFinite(form.latitude)
+                        ? form.latitude
+                        : undefined,
+                longitude:
+                    typeof form.longitude === 'number' && Number.isFinite(form.longitude)
+                        ? form.longitude
+                        : undefined,
+            });
             await clearCart.mutateAsync();
             await queryClient.invalidateQueries({ queryKey: ['cart'] });
             const payment = await startPayment.mutateAsync({ orderId: result.order.id });
@@ -171,7 +254,7 @@ export default function CheckoutPage() {
                 submitError && typeof submitError === 'object' && 'response' in submitError
                     ? (submitError as { response?: { data?: { error?: string } } }).response?.data?.error
                     : undefined;
-            setError(message || 'ثبت سفارش انجام نشد. دوباره تلاش کنید.');
+            showError(message || 'ثبت سفارش انجام نشد. دوباره تلاش کنید.');
         }
     };
 
@@ -182,7 +265,7 @@ export default function CheckoutPage() {
                     اطلاعات تحویل سفارش
                 </Typography>
                 {error && (
-                    <Card role='alert' className='border border-destructive/40 p-4'>
+                    <Card ref={errorRef} role='alert' tabIndex={-1} className='border border-destructive/40 p-4'>
                         <Typography className='text-destructive'>{error}</Typography>
                     </Card>
                 )}
@@ -191,7 +274,13 @@ export default function CheckoutPage() {
                     <Input label='نام خانوادگی' value={form.lastName} onChange={event => updateField('lastName', event.target.value)} />
                     <Input label='استان' value={form.province} onChange={event => updateField('province', event.target.value)} />
                     <Input label='شهر' value={form.city} onChange={event => updateField('city', event.target.value)} />
-                    <Input label='کد پستی' value={form.postalCode} onChange={event => updateField('postalCode', event.target.value)} />
+                    <Input
+                        label='کد پستی'
+                        value={form.postalCode}
+                        inputMode='numeric'
+                        maxLength={10}
+                        onChange={event => updateField('postalCode', event.target.value)}
+                    />
                     <Input label='پلاک' value={form.houseNumber} onChange={event => updateField('houseNumber', event.target.value)} />
                     <Input label='طبقه' value={form.floor} onChange={event => updateField('floor', event.target.value)} />
                     <Input label='واحد' value={form.unit} onChange={event => updateField('unit', event.target.value)} />
@@ -216,6 +305,12 @@ export default function CheckoutPage() {
                             {(
                                 [
                                     [
+                                        'CHAPAR',
+                                        'ارسال با پیک',
+                                        '',
+                                        'فقط برای شهر تهران؛ هزینه پیک پس‌کرایه است و مشتری هنگام تحویل مستقیم به پیک پرداخت می‌کند.',
+                                    ],
+                                    [
                                         'TIPAX',
                                         'تیپاکس',
                                         '۲۰٬۰۰۰ تومان',
@@ -233,13 +328,9 @@ export default function CheckoutPage() {
                                         '۲۹۵٬۰۰۰ تومان',
                                         'برای خریدهای با وزن زیاد، ارسال باربری برای تمام استان‌ها. همیشه شماره کارت برای واریز سوال شود و بعد از تایید، واریز انجام شود. هزینه شهری به عهده مشتری است و بار پس‌کرایه است. فقط خریدهای بالای ۲۰۰ میلیون تومان شامل تخفیف شهری می‌شوند.',
                                     ],
-                                    [
-                                        'CHAPAR',
-                                        'ارسال چاپار',
-                                        '۲۵٬۰۰۰ تومان',
-                                        'ارسال از طریق چاپار؛ هزینه پس‌کرایه است و هزینه دریافتی، هزینه بسته‌بندی است.',
-                                    ],
                                 ] as const
+                            ).filter(([value]) =>
+                                shippingRestrictedToTehran ? value === 'CHAPAR' : value !== 'CHAPAR',
                             ).map(([value, title, price, description]) => (
                                 <label key={value} className='flex cursor-pointer gap-3 rounded-md border p-3'>
                                     <input
