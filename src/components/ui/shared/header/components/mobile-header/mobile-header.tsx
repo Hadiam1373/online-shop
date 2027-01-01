@@ -53,14 +53,13 @@ export const MobileHeader: React.FC = () => {
                 <div className='flex h-16 items-center justify-between px-4'>
                     <Link href='/' className='flex items-center gap-2 text-primary'>
                         <Image
-                            src='/image/thermopart-logo-square.png'
-                            alt='لوگوی ترموپارت'
-                            width={40}
-                            height={40}
-                            className='size-9 rounded-lg object-contain'
+                            src='/image/pakijan-logo.png'
+                            alt='لوگوی پکیجان'
+                            width={1200}
+                            height={600}
+                            className='h-11 w-auto max-w-[220px] rounded-md object-contain'
                             priority
                         />
-                        <span className='text-lg font-bold'>ترموپارت</span>
                     </Link>
 
                     <div className='flex items-center gap-1'>

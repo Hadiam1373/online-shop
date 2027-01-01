@@ -11,35 +11,35 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
     metadataBase: METADATA_BASE,
     title: {
-        default: 'ترموپارت | خرید قطعات پکیج و شوفاژ دیواری',
-        template: '%s | ترموپارت',
+        default: 'پکیجان | خرید قطعات پکیج و شوفاژ دیواری',
+        template: '%s | پکیجان',
     },
     description: 'مرجع خرید قطعات پکیج و شوفاژ دیواری؛ بررسی مشخصات فنی، سازگاری با مدل دستگاه و سفارش آنلاین قطعات.',
-    applicationName: 'ترموپارت',
+    applicationName: 'پکیجان',
     category: 'فروشگاه قطعات پکیج و شوفاژ دیواری',
     icons: {
-        icon: '/image/thermopart-logo-square.png',
-        apple: '/image/thermopart-logo-square.png',
+        icon: '/image/pakijan-logo.png',
+        apple: '/image/pakijan-logo.png',
     },
     alternates: SITE_URL ? { canonical: absoluteSiteUrl('/') } : undefined,
     openGraph: {
         type: 'website',
         locale: 'fa_IR',
-        siteName: 'ترموپارت',
-        title: 'ترموپارت | خرید قطعات پکیج و شوفاژ دیواری',
+        siteName: 'پکیجان',
+        title: 'پکیجان | خرید قطعات پکیج و شوفاژ دیواری',
         description: 'قطعات پکیج را با مشخصات فنی شفاف و راهنمای سازگاری با مدل دستگاه پیدا کنید.',
         ...(SITE_URL
             ? {
                   url: SITE_URL,
-                  images: [{ url: '/image/thermopart-logo-square.png', width: 768, height: 768, alt: 'لوگوی ترموپارت' }],
+                  images: [{ url: '/image/pakijan-logo.png', width: 1200, height: 600, alt: 'لوگوی پکیجان' }],
               }
             : {}),
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'ترموپارت | خرید قطعات پکیج و شوفاژ دیواری',
-        description: 'خرید و بررسی قطعات پکیج و شوفاژ دیواری از ترموپارت.',
-        ...(SITE_URL ? { images: ['/image/thermopart-logo-square.png'] } : {}),
+        title: 'پکیجان | خرید قطعات پکیج و شوفاژ دیواری',
+        description: 'خرید و بررسی قطعات پکیج و شوفاژ دیواری از پکیجان.',
+        ...(SITE_URL ? { images: ['/image/pakijan-logo.png'] } : {}),
     },
     robots: {
         index: true,
@@ -78,13 +78,13 @@ export default function RootLayout({
                                         {
                                             '@type': 'Organization',
                                             '@id': `${SITE_URL}/#organization`,
-                                            name: 'ترموپارت',
+                                            name: 'پکیجان',
                                             url: SITE_URL,
                                         },
                                         {
                                             '@type': 'WebSite',
                                             '@id': `${SITE_URL}/#website`,
-                                            name: 'ترموپارت',
+                                            name: 'پکیجان',
                                             url: SITE_URL,
                                             inLanguage: 'fa-IR',
                                             publisher: { '@id': `${SITE_URL}/#organization` },

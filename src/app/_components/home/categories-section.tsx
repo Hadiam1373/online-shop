@@ -11,12 +11,12 @@ import { CircuitBoard, Droplets, Fan, Flame, Gauge, Settings2 } from 'lucide-rea
 const ICONS = [Settings2, Droplets, Gauge, CircuitBoard, Fan, Flame];
 
 const FALLBACK_CATEGORIES = [
-    { id: 'boiler-parts', name: 'پمپ و قطعات هیدرولیک', image: '/image/categories/pump-hydraulics.svg' },
-    { id: 'control-board', name: 'برد و قطعات الکترونیکی', image: '/image/categories/control-board.svg' },
-    { id: 'heat-exchanger', name: 'مبدل حرارتی و آب‌بندی', image: '/image/categories/heat-exchanger.svg' },
-    { id: 'gas-valves', name: 'شیر گاز و شیرآلات', image: '/image/categories/gas-valves.svg' },
-    { id: 'sensors', name: 'سنسور و پرشر', image: '/image/categories/sensors-switches.svg' },
-    { id: 'fan-flue', name: 'فن و دودکش', image: '/image/categories/fan-flue.svg' },
+    { id: 'boiler-parts', name: 'پمپ و قطعات هیدرولیک', image: '/image/categories/pomp.jpeg' },
+    { id: 'control-board', name: 'برد و قطعات الکترونیکی', image: '/image/categories/board.jpg' },
+    { id: 'heat-exchanger', name: 'مبدل حرارتی و آب‌بندی', image: '/image/categories/mobadel.jpg' },
+    { id: 'gas-valves', name: 'شیر گاز و شیرآلات', image: '/image/categories/shir-gaz.webp' },
+    { id: 'sensors', name: 'سنسور و پرشر', image: '/image/categories/sensor.jpg' },
+    { id: 'fan-flue', name: 'فن و دودکش', image: '/image/categories/fan.webp' },
 ];
 
 export const CategoriesSection = () => {

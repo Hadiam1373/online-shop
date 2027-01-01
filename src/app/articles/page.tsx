@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     keywords: ['قطعات پکیج دیواری', 'راهنمای خرید قطعه پکیج', 'مدل پکیج', 'سرویس پکیج', 'قطعات شوفاژ دیواری'],
     ...(SITE_URL ? { alternates: { canonical: absoluteSiteUrl('/articles') } } : {}),
     openGraph: {
-        title: 'راهنمای خرید و قطعات پکیج | ترموپارت',
+        title: 'راهنمای خرید و قطعات پکیج | پکیجان',
         description: 'راهنمای انتخاب قطعات سازگار و نکات ایمنی پکیج دیواری.',
         locale: 'fa_IR',
         type: 'website',
@@ -57,7 +57,7 @@ export default function ArticlesPage() {
         ? {
               '@context': 'https://schema.org',
               '@type': 'CollectionPage',
-              name: 'راهنمای خرید و قطعات پکیج ترموپارت',
+              name: 'راهنمای خرید و قطعات پکیج پکیجان',
               description: 'راهنماهای انتخاب قطعات سازگار و نکات ایمنی پکیج دیواری.',
               url: absoluteSiteUrl('/articles'),
               inLanguage: 'fa-IR',

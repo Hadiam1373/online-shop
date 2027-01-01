@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     if (!product) {
         return {
             title: 'جزئیات محصول',
-            description: 'مشاهده جزئیات و مشخصات قطعات پکیج از فروشگاه ترموپارت.',
+            description: 'مشاهده جزئیات و مشخصات قطعات پکیج از فروشگاه پکیجان.',
             robots: { index: false, follow: true },
         };
     }
@@ -81,7 +81,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                           image: productImages.length ? productImages : undefined,
                           category: product.category?.name || undefined,
                           url: productUrl,
-                          brand: { '@type': 'Brand', name: 'ترموپارت' },
+                          brand: { '@type': 'Brand', name: 'پکیجان' },
                           ...(Number.isFinite(product.price)
                               ? {
                                     offers: {

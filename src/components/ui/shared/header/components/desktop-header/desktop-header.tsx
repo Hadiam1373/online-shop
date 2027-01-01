@@ -34,17 +34,13 @@ export const DesktopHeader: React.FC = () => {
             <div className='flex h-20 items-center gap-4 px-4 lg:gap-6 lg:px-8'>
                 <Link href='/' className='flex shrink-0 items-center gap-2 text-primary'>
                     <Image
-                        src='/image/thermopart-logo-square.png'
-                        alt='لوگوی ترموپارت'
-                        width={48}
-                        height={48}
-                        className='size-11 rounded-xl object-contain'
+                        src='/image/pakijan-logo.png'
+                        alt='لوگوی پکیجان'
+                        width={1200}
+                        height={600}
+                        className='h-14 w-auto max-w-[280px] rounded-md object-contain'
                         priority
                     />
-                    <span className='flex flex-col leading-tight'>
-                        <strong className='text-lg font-bold'>ترموپارت</strong>
-                        <small className='text-[10px] text-muted-foreground'>قطعات پکیج دیواری</small>
-                    </span>
                 </Link>
                 <nav
                     aria-label='دسته‌بندی محصولات و صفحات اصلی'

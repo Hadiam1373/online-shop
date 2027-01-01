@@ -16,8 +16,7 @@ export const HomeFooter = () => {
             <div className='mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3 lg:px-8'>
                 <div className='flex flex-col items-start gap-3'>
                     <span className='flex items-center gap-2 text-2xl font-bold text-primary'>
-                        <Image src='/image/thermopart-logo-square.png' alt='لوگوی ترموپارت' width={48} height={48} className='size-12 rounded-lg object-contain' />
-                        ترموپارت
+                        <Image src='/image/pakijan-logo.png' alt='لوگوی پکیجان' width={1200} height={600} className='h-16 w-auto max-w-[320px] rounded-md object-contain' />
                     </span>
                     <Typography variant='body2' className='text-muted-foreground'>
                         فروشگاه قطعات پکیج و شوفاژ دیواری؛ مشخصات فنی را بررسی کن و قطعهٔ سازگار با دستگاهت را انتخاب کن.
@@ -55,7 +54,7 @@ export const HomeFooter = () => {
 
             <div className='border-t border-border py-4 text-center'>
                 <Typography variant='caption' className='text-muted-foreground'>
-                    © {new Date().getFullYear()} ترموپارت — فروشگاه قطعات پکیج دیواری
+                    © {new Date().getFullYear()} پکیجان — فروشگاه قطعات پکیج دیواری
                 </Typography>
             </div>
         </footer>
